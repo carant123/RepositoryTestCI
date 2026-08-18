@@ -1,0 +1,21 @@
+# Gradle
+.gradle
+/build
+/captures
+
+# IDE
+*.iml
+/.idea/
+.kotlin
+
+# Local config (machine-specific SDK paths)
+/local.properties
+local.properties
+
+# Native build
+.externalNativeBuild
+.cxx
+
+# OS
+.DS_Store
+Thumbs.db
