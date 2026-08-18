@@ -1,6 +1,10 @@
 package com.template.moduloone.core.data.di
 
+import com.template.moduloone.core.data.repository.FakeProductRepository
+import com.template.moduloone.core.data.repository.ProtoProductDraftRepository
 import com.template.moduloone.core.data.repository.ProtoUserDataRepository
+import com.template.moduloone.core.domain.repository.ProductDraftRepository
+import com.template.moduloone.core.domain.repository.ProductRepository
 import com.template.moduloone.core.domain.repository.UserDataRepository
 import dagger.Binds
 import dagger.Module
@@ -21,4 +25,18 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindsUserDataRepository(impl: ProtoUserDataRepository): UserDataRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsProductDraftRepository(
+        impl: ProtoProductDraftRepository,
+    ): ProductDraftRepository
+
+    // PENDIENTE DE BACKEND: el endpoint de productos no existe todavia. Cuando
+    // este disponible, cambiar FakeProductRepository por NetworkProductRepository
+    // (ya escrito y testeado) y borrar el fake. Este binding es el unico punto a
+    // tocar; no hay ninguna otra referencia al fake en el proyecto.
+    @Binds
+    @Singleton
+    abstract fun bindsProductRepository(impl: FakeProductRepository): ProductRepository
 }

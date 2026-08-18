@@ -104,6 +104,7 @@ dependencies {
     // ------------------------ Inyeccion de dependencias -----------------------
     implementation(libs.hilt.android)
     implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
     implementation(libs.javax.inject)
     ksp(libs.hilt.compiler)
     ksp(libs.androidx.hilt.compiler)

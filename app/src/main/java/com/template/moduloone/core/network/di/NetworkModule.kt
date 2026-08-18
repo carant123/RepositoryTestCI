@@ -3,6 +3,7 @@ package com.template.moduloone.core.network.di
 import android.content.Context
 import com.chuckerteam.chucker.api.ChuckerInterceptor
 import com.template.moduloone.BuildConfig
+import com.template.moduloone.core.network.api.ProductApi
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -62,4 +63,8 @@ object NetworkModule {
             .client(okHttpClient)
             .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
             .build()
+
+    @Provides
+    @Singleton
+    fun providesProductApi(retrofit: Retrofit): ProductApi = retrofit.create(ProductApi::class.java)
 }
