@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">ModuloOne</string>
+
+    <!-- Andamio temporal: se borra con la primera feature real. -->
+    <string name="placeholder_title">ModuloOne</string>
+    <string name="placeholder_body">Scaffold base listo. Sin features todavía.</string>
 </resources>

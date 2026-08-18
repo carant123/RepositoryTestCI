@@ -4,44 +4,53 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import com.template.moduloone.ui.theme.ModuloOneTheme
+import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.template.moduloone.core.designsystem.theme.ModuloOneTheme
+import com.template.moduloone.core.model.DarkThemeConfig
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+
+    private val viewModel: MainActivityViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            ModuloOneTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    Greeting(
-                        name = "Android",
-                        modifier = Modifier.padding(innerPadding)
-                    )
-                }
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val systemInDarkTheme = isSystemInDarkTheme()
+
+            ModuloOneTheme(
+                darkTheme = shouldUseDarkTheme(uiState, systemInDarkTheme),
+                dynamicColor = shouldUseDynamicColor(uiState),
+            ) {
+                ModuloOneApp()
             }
         }
     }
 }
 
-@Composable
-fun Greeting(name: String, modifier: Modifier = Modifier) {
-    Text(
-        text = "Hello $name!",
-        modifier = modifier
-    )
+/**
+ * Mientras las preferencias se cargan se respeta el ajuste del sistema, para no
+ * provocar un parpadeo de tema en el arranque.
+ */
+private fun shouldUseDarkTheme(
+    uiState: MainActivityUiState,
+    systemInDarkTheme: Boolean,
+): Boolean = when (uiState) {
+    MainActivityUiState.Loading -> systemInDarkTheme
+    is MainActivityUiState.Success -> when (uiState.userData.darkThemeConfig) {
+        DarkThemeConfig.FOLLOW_SYSTEM -> systemInDarkTheme
+        DarkThemeConfig.LIGHT -> false
+        DarkThemeConfig.DARK -> true
+    }
 }
 
-@Preview(showBackground = true)
-@Composable
-fun GreetingPreview() {
-    ModuloOneTheme {
-        Greeting("Android")
-    }
+private fun shouldUseDynamicColor(uiState: MainActivityUiState): Boolean = when (uiState) {
+    MainActivityUiState.Loading -> true
+    is MainActivityUiState.Success -> uiState.userData.useDynamicColor
 }

@@ -1,0 +1,39 @@
+# Delta sobre el ruleset por defecto de Detekt (buildUponDefaultConfig = true).
+#
+# NO es el ruleset completo: aqui solo se anulan las reglas que chocan con
+# convenciones deliberadas del proyecto. Antes de "arreglar" un aviso, comprueba
+# si esta listado aqui.
+
+naming:
+  FunctionNaming:
+    # PascalCase es la convencion oficial de Compose para @Composable.
+    ignoreAnnotated: ['Composable']
+    # Los tests usan nombres entre backticks con espacios.
+    excludes: ['**/test/**', '**/androidTest/**']
+  TopLevelPropertyNaming:
+    active: false
+  # Los ficheros *Navigation.kt agrupan a proposito la ruta con sus extensiones
+  # de NavController/NavGraphBuilder, asi que el nombre del fichero no coincide
+  # con una unica declaracion.
+  MatchingDeclarationName:
+    active: false
+
+ktlint:
+  # Estas tres reglas solo forman parte del estilo "ktlint_official", que exige
+  # firmas en una sola linea y prohibe el multilinea con trailing comma. El
+  # proyecto sigue el estilo android_studio (ver .editorconfig), igual que AOSP y
+  # Now in Android. OJO: el wrapper de Detekt registra las reglas de ktlint como
+  # reglas detekt y las activa desde ESTE fichero, ignorando ktlint_code_style,
+  # asi que apagarlas aqui es imprescindible; la .editorconfig sola no basta.
+  FunctionSignature:
+    active: false
+  ClassSignature:
+    active: false
+  BlankLineBetweenWhenConditions:
+    active: false
+
+exceptions:
+  # resultOf { } es deliberadamente atrapa-todo: su contrato es convertir
+  # cualquier fallo en Result.Error, relanzando solo CancellationException.
+  TooGenericExceptionCaught:
+    excludes: ['**/core/common/result/Result.kt']

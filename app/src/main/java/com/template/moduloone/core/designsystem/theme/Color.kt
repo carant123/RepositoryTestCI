@@ -1,4 +1,4 @@
-package com.template.moduloone.ui.theme
+package com.template.moduloone.core.designsystem.theme
 
 import androidx.compose.ui.graphics.Color
 

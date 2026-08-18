@@ -7,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    alias(libs.plugins.detekt)
     alias(libs.plugins.protobuf)
 }
 
@@ -45,6 +46,12 @@ android {
         compose = true
         buildConfig = true
     }
+}
+
+detekt {
+    // Delta sobre el ruleset por defecto, no un ruleset completo.
+    buildUponDefaultConfig = true
+    config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
 }
 
 ksp {
@@ -133,6 +140,10 @@ dependencies {
 
     // ------------------------ Baseline Profiles (lado app) --------------------
     implementation(libs.androidx.profileinstaller)
+
+    // ------------------------------ Detekt engine -----------------------------
+    detektPlugins(libs.detekt.rules.ktlint.wrapper)
+    detektPlugins(libs.compose.rules.detekt)
 
     // -------------------------------- Testing ---------------------------------
     testImplementation(libs.junit)
