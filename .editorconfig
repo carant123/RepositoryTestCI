@@ -1,0 +1,22 @@
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+# El wrapper de ktlint que usa Detekt 2 asume "ktlint_official" si no se le dice
+# nada, y ese estilo prohibe las firmas multilinea con trailing comma que usan
+# AOSP, Now in Android y el propio Android Studio. Fijamos android_studio para
+# que el formateo automatico y el analisis estatico no se contradigan.
+ktlint_code_style = android_studio
+max_line_length = 120
+
+[*.{xml,yml,yaml,toml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
