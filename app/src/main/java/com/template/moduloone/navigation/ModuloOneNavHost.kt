@@ -4,23 +4,38 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.template.moduloone.feature.home.HomeRoute
+import com.template.moduloone.feature.home.homeScreen
+import com.template.moduloone.feature.productform.navigateToProductForm
+import com.template.moduloone.feature.productform.productFormGraph
 
 /**
- * Unico NavHost de la app.
- *
- * Cada feature aporta su propia extension de `NavGraphBuilder` y se registra
- * aqui; hoy solo existe el destino placeholder.
+ * Unico NavHost de la app. Cada feature aporta su extension de NavGraphBuilder
+ * y se registra aqui.
  */
 @Composable
 fun ModuloOneNavHost(
     navController: NavHostController,
+    onShowMessage: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     NavHost(
         navController = navController,
-        startDestination = PlaceholderRoute,
+        startDestination = HomeRoute,
         modifier = modifier,
     ) {
-        placeholderScreen()
+        homeScreen(
+            onCreateProduct = navController::navigateToProductForm,
+        )
+        productFormGraph(
+            navController = navController,
+            // Salir del formulario descarta el grafo entero (y con el su
+            // ViewModel), pero NO el borrador: eso es justo lo que permite
+            // recuperarlo al volver a entrar.
+            onFormFinished = {
+                navController.popBackStack(route = HomeRoute, inclusive = false)
+            },
+            onShowMessage = onShowMessage,
+        )
     }
 }

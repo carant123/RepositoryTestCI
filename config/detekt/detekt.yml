@@ -37,3 +37,16 @@ exceptions:
   # cualquier fallo en Result.Error, relanzando solo CancellationException.
   TooGenericExceptionCaught:
     excludes: ['**/core/common/result/Result.kt']
+
+complexity:
+  # Un composable sin estado recibe estado hacia abajo y un callback por evento
+  # hacia arriba; una pantalla de paso ronda los 9 parametros. Agruparlos en un
+  # objeto escondaria el acoplamiento en vez de reducirlo.
+  LongParameterList:
+    ignoreAnnotated: ['Composable']
+
+  # El ViewModel del formulario esta scopeado al grafo anidado y sirve a los
+  # tres pasos, asi que expone un handler tipado por campo. Su recuento de
+  # funciones crece con el numero de campos, no con la complejidad real.
+  TooManyFunctions:
+    ignoreAnnotated: ['HiltViewModel']

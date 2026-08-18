@@ -1,7 +1,55 @@
 <resources>
     <string name="app_name">ModuloOne</string>
 
-    <!-- Andamio temporal: se borra con la primera feature real. -->
-    <string name="placeholder_title">ModuloOne</string>
-    <string name="placeholder_body">Scaffold base listo. Sin features todavía.</string>
+    <!-- Home -->
+    <string name="home_title">ModuloOne</string>
+    <string name="home_create_product">Nuevo producto</string>
+
+    <!-- Formulario: estructura -->
+    <string name="product_form_step_counter">Paso %1$d de %2$d</string>
+    <string name="product_form_next">Continuar</string>
+    <string name="product_form_back">Atrás</string>
+    <string name="product_form_submit">Enviar</string>
+    <string name="product_form_identity_title">Identidad del producto</string>
+    <string name="product_form_pricing_title">Precio y stock</string>
+    <string name="product_form_review_title">Clasificación y resumen</string>
+
+    <!-- Formulario: campos -->
+    <string name="product_form_field_name">Nombre</string>
+    <string name="product_form_field_sku">SKU</string>
+    <string name="product_form_field_description">Descripción (opcional)</string>
+    <string name="product_form_field_price">Precio</string>
+    <string name="product_form_field_currency">Moneda</string>
+    <string name="product_form_field_quantity">Cantidad</string>
+    <string name="product_form_field_category">Categoría</string>
+    <string name="product_form_field_visibility">Publicar al crear</string>
+
+    <!-- Formulario: resumen -->
+    <string name="product_form_summary_title">Resumen</string>
+    <string name="product_form_summary_name">Nombre: %1$s</string>
+    <string name="product_form_summary_sku">SKU: %1$s</string>
+    <string name="product_form_summary_price">Precio: %1$s %2$s</string>
+    <string name="product_form_summary_quantity">Cantidad: %1$s</string>
+
+    <!-- Formulario: errores de validación -->
+    <string name="product_form_error_name_blank">El nombre es obligatorio</string>
+    <string name="product_form_error_name_too_short">El nombre debe tener al menos 3 caracteres</string>
+    <string name="product_form_error_name_too_long">El nombre no puede superar los 80 caracteres</string>
+    <string name="product_form_error_sku_blank">El SKU es obligatorio</string>
+    <string name="product_form_error_sku_format">Solo se permiten letras, números y guiones</string>
+    <string name="product_form_error_description_too_long">La descripción no puede superar los 500 caracteres</string>
+    <string name="product_form_error_price_blank">El precio es obligatorio</string>
+    <string name="product_form_error_price_not_a_number">Introduce un número válido</string>
+    <string name="product_form_error_price_not_positive">El precio debe ser mayor que cero</string>
+    <string name="product_form_error_quantity_blank">La cantidad es obligatoria</string>
+    <string name="product_form_error_quantity_not_a_number">Introduce un número entero</string>
+    <string name="product_form_error_quantity_negative">La cantidad no puede ser negativa</string>
+    <string name="product_form_error_category_required">Elige una categoría</string>
+
+    <!-- Formulario: borrador y envío -->
+    <string name="product_form_draft_restored">Recuperamos tu borrador</string>
+    <string name="product_form_submit_success">Producto creado</string>
+    <string name="product_form_submit_error_network">Sin conexión. Tu borrador se ha guardado.</string>
+    <string name="product_form_submit_error_server">El servidor no pudo procesar la petición</string>
+    <string name="product_form_submit_error_unexpected">Ha ocurrido un error inesperado</string>
 </resources>

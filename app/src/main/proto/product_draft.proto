@@ -1,0 +1,36 @@
+syntax = "proto3";
+
+option java_package = "com.template.moduloone.core.data.datastore";
+option java_multiple_files = true;
+
+// Borrador del formulario de alta de producto.
+//
+// Los campos numericos se guardan como texto a proposito: es la entrada cruda
+// del usuario, que puede estar a medio escribir o no ser un numero valido. El
+// parseo ocurre en la validacion, no aqui.
+message ProductDraftProto {
+  string name = 1;
+  string sku = 2;
+  string description = 3;
+  string price = 4;
+  CurrencyProto currency = 5;
+  string quantity = 6;
+  ProductCategoryProto category = 7;
+  bool published = 8;
+  int32 last_step = 9;
+}
+
+enum CurrencyProto {
+  CURRENCY_UNSPECIFIED = 0;
+  CURRENCY_EUR = 1;
+  CURRENCY_USD = 2;
+  CURRENCY_PEN = 3;
+}
+
+enum ProductCategoryProto {
+  PRODUCT_CATEGORY_UNSPECIFIED = 0;
+  PRODUCT_CATEGORY_ELECTRONICS = 1;
+  PRODUCT_CATEGORY_CLOTHING = 2;
+  PRODUCT_CATEGORY_FOOD = 3;
+  PRODUCT_CATEGORY_HOME = 4;
+}

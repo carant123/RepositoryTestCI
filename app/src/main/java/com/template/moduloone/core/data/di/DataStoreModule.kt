@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.dataStoreFile
 import com.template.moduloone.core.common.di.ApplicationScope
+import com.template.moduloone.core.data.datastore.ProductDraftProto
+import com.template.moduloone.core.data.datastore.ProductDraftSerializer
 import com.template.moduloone.core.data.datastore.UserPreferences
 import com.template.moduloone.core.data.datastore.UserPreferencesSerializer
 import dagger.Module
@@ -30,5 +32,19 @@ object DataStoreModule {
         scope = scope,
     ) {
         context.dataStoreFile("user_preferences.pb")
+    }
+
+    /** DataStore propio para el borrador: nada que ver con las preferencias. */
+    @Provides
+    @Singleton
+    fun providesProductDraftDataStore(
+        @ApplicationContext context: Context,
+        @ApplicationScope scope: CoroutineScope,
+        serializer: ProductDraftSerializer,
+    ): DataStore<ProductDraftProto> = DataStoreFactory.create(
+        serializer = serializer,
+        scope = scope,
+    ) {
+        context.dataStoreFile("product_draft.pb")
     }
 }

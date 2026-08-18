@@ -19,3 +19,7 @@ local.properties
 # OS
 .DS_Store
 Thumbs.db
+
+/secrets.properties
+
+!secrets-default.properties
