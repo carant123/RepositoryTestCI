@@ -55,6 +55,11 @@ object NetworkModule {
             .addInterceptor(chuckerInterceptor)
             .build()
 
+    /**
+     * BASE_URL sigue siendo un placeholder (app/build.gradle.kts). Cuando haya un
+     * backend real, completar el certificate pinning en
+     * res/xml/network_security_config.xml antes de apuntar aca a produccion.
+     */
     @Provides
     @Singleton
     fun providesRetrofit(json: Json, okHttpClient: OkHttpClient): Retrofit =
