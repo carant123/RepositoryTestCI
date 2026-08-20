@@ -52,4 +52,8 @@
     <string name="product_form_submit_error_network">Sin conexión. Tu borrador se ha guardado.</string>
     <string name="product_form_submit_error_server">El servidor no pudo procesar la petición</string>
     <string name="product_form_submit_error_unexpected">Ha ocurrido un error inesperado</string>
+
+    <!-- Almacenamiento seguro: errores -->
+    <string name="secure_storage_error_save">No se pudo cifrar el secreto</string>
+    <string name="secure_storage_error_reveal">No se pudo descifrar el secreto</string>
 </resources>
