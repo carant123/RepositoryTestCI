@@ -1,10 +1,14 @@
 package com.template.moduloone.core.data.di
 
+import com.template.moduloone.core.data.crypto.KeystoreSecretCipher
+import com.template.moduloone.core.data.crypto.SecretCipher
+import com.template.moduloone.core.data.repository.EncryptedSecureStorageRepository
 import com.template.moduloone.core.data.repository.FakeProductRepository
 import com.template.moduloone.core.data.repository.ProtoProductDraftRepository
 import com.template.moduloone.core.data.repository.ProtoUserDataRepository
 import com.template.moduloone.core.domain.repository.ProductDraftRepository
 import com.template.moduloone.core.domain.repository.ProductRepository
+import com.template.moduloone.core.domain.repository.SecureStorageRepository
 import com.template.moduloone.core.domain.repository.UserDataRepository
 import dagger.Binds
 import dagger.Module
@@ -39,4 +43,14 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindsProductRepository(impl: FakeProductRepository): ProductRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsSecretCipher(impl: KeystoreSecretCipher): SecretCipher
+
+    @Binds
+    @Singleton
+    abstract fun bindsSecureStorageRepository(
+        impl: EncryptedSecureStorageRepository,
+    ): SecureStorageRepository
 }
