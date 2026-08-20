@@ -9,6 +9,7 @@ plugins {
     alias(libs.plugins.hilt)
     alias(libs.plugins.detekt)
     alias(libs.plugins.protobuf)
+    alias(libs.plugins.secrets.gradle.plugin)
 }
 
 android {
@@ -71,6 +72,13 @@ protobuf {
             }
         }
     }
+}
+
+secrets {
+    // Real (gitignored). Cae a placeholders si no existe, asi el proyecto
+    // compila en cualquier maquina sin la key real.
+    propertiesFileName = "secrets.properties"
+    defaultPropertiesFileName = "local.defaults.properties"
 }
 
 dependencies {

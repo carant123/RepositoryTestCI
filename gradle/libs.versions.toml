@@ -49,6 +49,9 @@ kotlinxCollectionsImmutable = "0.5.1"
 detekt = "2.0.0-alpha.6"
 composeRules = "0.6.4"
 
+# --- Secrets ----------------------------------------------------------------
+secretsGradlePlugin = "2.0.1"
+
 # --- Diagnostico ----------------------------------------------------------
 chucker = "4.3.1"
 
@@ -200,3 +203,6 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
+
+# --- Secrets ---
+secrets-gradle-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsGradlePlugin" }
