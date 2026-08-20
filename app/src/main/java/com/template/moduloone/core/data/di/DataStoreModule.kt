@@ -65,7 +65,7 @@ object DataStoreModule {
         @ApplicationContext context: Context,
         @ApplicationScope scope: CoroutineScope,
     ): DataStore<Preferences> = PreferenceDataStoreFactory.create(scope = scope) {
-        context.preferencesDataStoreFile("secure_storage.preferences_pb")
+        context.preferencesDataStoreFile("secure_storage")
     }
 }
 

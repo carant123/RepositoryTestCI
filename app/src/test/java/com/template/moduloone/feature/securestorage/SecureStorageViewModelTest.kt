@@ -117,9 +117,14 @@ class SecureStorageViewModelTest {
 
     @Test
     fun `onClearClick borra el secreto y limpia el estado`() = runTest {
-        val repository = FakeSecureStorageRepository(initialHasSecret = true)
+        val repository = FakeSecureStorageRepository(initialHasSecret = true).apply {
+            revealResult = Result.Error(IllegalStateException("boom"))
+        }
         val target = viewModel(repository)
         advanceUntilIdle()
+        target.onRevealClick()
+        advanceUntilIdle()
+        assertEquals(SecureStorageErrorReason.REVEAL_FAILED, target.uiState.value.errorReason)
 
         target.onClearClick()
         advanceUntilIdle()
@@ -128,5 +133,6 @@ class SecureStorageViewModelTest {
         assertNull(target.uiState.value.revealedSecret)
         assertEquals("", target.uiState.value.secretInput)
         assertFalse(target.uiState.value.hasStoredSecret)
+        assertNull(target.uiState.value.errorReason)
     }
 }
