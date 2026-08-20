@@ -53,6 +53,14 @@
     <string name="product_form_submit_error_server">El servidor no pudo procesar la petición</string>
     <string name="product_form_submit_error_unexpected">Ha ocurrido un error inesperado</string>
 
+
+    <!-- Almacenamiento seguro -->
+    <string name="secure_storage_title">Almacenamiento seguro</string>
+    <string name="secure_storage_input_label">Secreto</string>
+    <string name="secure_storage_save">Guardar</string>
+    <string name="secure_storage_reveal">Revelar</string>
+    <string name="secure_storage_clear">Borrar</string>
+    <string name="secure_storage_revealed_label">Valor descifrado: %1$s</string>
     <!-- Almacenamiento seguro: errores -->
     <string name="secure_storage_error_save">No se pudo cifrar el secreto</string>
     <string name="secure_storage_error_reveal">No se pudo descifrar el secreto</string>
