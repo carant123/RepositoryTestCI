@@ -76,8 +76,9 @@ class SecureStorageViewModel @Inject constructor(
 
     fun onClearClick() {
         viewModelScope.launch {
+            _uiState.update { it.copy(isBusy = true, errorReason = null) }
             repository.clearSecret()
-            _uiState.update { it.copy(revealedSecret = null, secretInput = "") }
+            _uiState.update { it.copy(isBusy = false, revealedSecret = null, secretInput = "") }
         }
     }
 }
