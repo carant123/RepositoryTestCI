@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Scaffold para certificate pinning. Inactivo hasta que exista un BASE_URL
+    real (hoy es un placeholder en app/build.gradle.kts). Pinear un dominio
+    falso no da seguridad real y puede romper conexiones si se olvida
+    actualizar el pin.
+
+    Cuando haya backend real, descomentar y completar:
+      1. domain: el host real de BASE_URL (sin protocolo, sin trailing slash).
+      2. pin digest: SHA-256 de la Subject Public Key Info (SPKI), preferible
+         de la CA intermedia (sobrevive rotacion del leaf cert) en vez del
+         leaf. Sacar el hash con:
+           openssl s_client -connect HOST:443 -servername HOST < /dev/null 2>/dev/null | \
+           openssl x509 -pubkey -noout | \
+           openssl pkey -pubin -outform der | \
+           openssl dgst -sha256 -binary | \
+           openssl enc -base64
+      3. Minimo 2 pines: el activo + un backup offline (keypair generado pero
+         no desplegado todavia), para no dejar la app sin salida si el
+         servidor rota certificado.
+      4. expiration: fecha limite; pasada esa fecha Android deja de exigir
+         el pin en vez de bloquear la app indefinidamente si el pin quedo
+         desactualizado.
+-->
+<network-security-config>
+    <!--
+    <domain-config>
+        <domain includeSubdomains="true">api.example.com</domain>
+        <pin-set expiration="2027-08-20">
+            <pin digest="SHA-256">REEMPLAZAR_HASH_ACTIVO=</pin>
+            <pin digest="SHA-256">REEMPLAZAR_HASH_BACKUP=</pin>
+        </pin-set>
+    </domain-config>
+    -->
+</network-security-config>
