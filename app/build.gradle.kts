@@ -1,3 +1,6 @@
+import java.io.FileInputStream
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     // OJO: NO se aplica org.jetbrains.kotlin.android. AGP 9 trae soporte Kotlin
@@ -10,6 +13,14 @@ plugins {
     alias(libs.plugins.detekt)
     alias(libs.plugins.protobuf)
     alias(libs.plugins.secrets.gradle.plugin)
+}
+
+// Ausente en CI/otras maquinas: assembleRelease sigue compilando, solo queda sin firmar.
+val keystorePropertiesFile = rootProject.file("keystore.properties")
+val keystoreProperties = Properties().apply {
+    if (keystorePropertiesFile.exists()) {
+        load(FileInputStream(keystorePropertiesFile))
+    }
 }
 
 android {
@@ -32,8 +43,33 @@ android {
         buildConfigField("String", "BASE_URL", "\"https://example.com/api/\"")
     }
 
+    // Restriccion de la API key por SHA-1 en el proveedor: gradlew.bat signingReport
+    // da el SHA-1 de cada variant (debug y, con este signingConfig, tambien release).
+    // Pasos si el proveedor es Google (Maps/Places/Firebase/etc):
+    //   1. console.cloud.google.com -> proyecto correcto -> APIs & Services -> Credentials.
+    //   2. Click en la key -> Application restrictions -> Android apps.
+    //   3. Add package name + fingerprint: com.template.moduloone + el SHA-1
+    //      (una entrada por variant: debug y release).
+    //   4. Save (tarda unos minutos en propagar).
+    // Si el proveedor no es Google: la restriccion por SHA-1 es especifica de Google
+    // APIs (via header X-Android-Cert); otros proveedores usan IP allowlist o no
+    // ofrecen restriccion Android nativa.
+    signingConfigs {
+        if (keystorePropertiesFile.exists()) {
+            create("release") {
+                storeFile = rootProject.file(keystoreProperties.getProperty("storeFile"))
+                storePassword = keystoreProperties.getProperty("storePassword")
+                keyAlias = keystoreProperties.getProperty("keyAlias")
+                keyPassword = keystoreProperties.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
+            if (keystorePropertiesFile.exists()) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 enable = false
             }
