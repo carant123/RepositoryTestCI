@@ -144,9 +144,19 @@ data class SecureStorageUiState(
     val hasStoredSecret: Boolean = false,
     val revealedSecret: String? = null,
     val isBusy: Boolean = false,
-    val errorMessage: String? = null,
+    val errorReason: SecureStorageErrorReason? = null,
 )
+
+enum class SecureStorageErrorReason {
+    SAVE_FAILED,
+    REVEAL_FAILED,
+}
 ```
+
+`errorReason` es un enum, no un `String`: sigue la convencion ya usada en
+`ProductFormUiState`/`ProductFormErrorMessages.kt` (ver `SubmissionErrorReason`),
+donde el UiState no conoce Android ni idiomas y la traduccion a `@StringRes`
+vive en un fichero `SecureStorageErrorMessages.kt` aparte, en la capa Compose.
 
 ### `feature.securestorage.SecureStorageViewModel`
 
@@ -158,9 +168,9 @@ data class SecureStorageUiState(
   `errorMessage`.
 - `onSaveClick()`: ignora si `secretInput` está en blanco; pone `isBusy`,
   llama a `saveSecret`; en éxito limpia `secretInput`/`revealedSecret`; en
-  error setea `errorMessage`.
+  error setea `errorReason = SAVE_FAILED`.
 - `onRevealClick()`: pone `isBusy`, llama a `revealSecret`; en éxito guarda
-  `revealedSecret`; en error setea `errorMessage`.
+  `revealedSecret`; en error setea `errorReason = REVEAL_FAILED`.
 - `onClearClick()`: llama a `clearSecret`, limpia `revealedSecret` y
   `secretInput`.
 
@@ -172,7 +182,8 @@ data class SecureStorageUiState(
 - Botón **Revelar** (habilitado solo si `hasStoredSecret`, deshabilitado si
   `isBusy`); muestra `revealedSecret` en texto plano cuando no es null.
 - Botón **Borrar** (habilitado solo si `hasStoredSecret`).
-- Texto de error visible cuando `errorMessage != null`.
+- Texto de error visible cuando `errorReason != null`, resuelto vía
+  `errorReason.messageRes`.
 - `@Preview` privada (`SecureStorageScreenPreview`), envuelta en
   `ModuloOneTheme { }`.
 
@@ -213,9 +224,10 @@ el botón de sistema/back stack, igual que cualquier destino hoja del grafo.
   E/S del DataStore queda capturada por `resultOf { }` dentro del
   repositorio y llega al ViewModel como `Result.Error`.
 - El ViewModel no distingue tipos de excepción (a diferencia de
-  `ServiceException` en red): un solo mensaje de error genérico por acción
-  (`secure_storage_error_save` / `secure_storage_error_reveal`) es
-  suficiente para un ejemplo — no hay clasificación de errores de red aquí.
+  `ServiceException` en red): un solo `SecureStorageErrorReason` por acción
+  (`SAVE_FAILED` / `REVEAL_FAILED`), mapeado a `secure_storage_error_save` /
+  `secure_storage_error_reveal` — no hay clasificación de errores de red
+  aquí.
 - `revealSecret()` sobre un DataStore vacío es un `Result.Error` explícito
   (excepción con mensaje claro), no un valor nulo silencioso — mantiene el
   contrato de `Result<String>` simple.
