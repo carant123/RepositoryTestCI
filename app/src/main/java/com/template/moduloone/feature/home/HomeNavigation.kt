@@ -7,8 +7,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data object HomeRoute
 
-fun NavGraphBuilder.homeScreen(onCreateProduct: () -> Unit) {
+fun NavGraphBuilder.homeScreen(
+    onCreateProduct: () -> Unit,
+    onOpenSecureStorage: () -> Unit,
+) {
     composable<HomeRoute> {
-        HomeScreen(onCreateProduct = onCreateProduct)
+        HomeScreen(onCreateProduct = onCreateProduct, onOpenSecureStorage = onOpenSecureStorage)
     }
 }

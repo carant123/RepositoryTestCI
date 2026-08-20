@@ -8,6 +8,8 @@ import com.template.moduloone.feature.home.HomeRoute
 import com.template.moduloone.feature.home.homeScreen
 import com.template.moduloone.feature.productform.navigateToProductForm
 import com.template.moduloone.feature.productform.productFormGraph
+import com.template.moduloone.feature.securestorage.navigateToSecureStorage
+import com.template.moduloone.feature.securestorage.secureStorageScreen
 
 /**
  * Unico NavHost de la app. Cada feature aporta su extension de NavGraphBuilder
@@ -26,6 +28,7 @@ fun ModuloOneNavHost(
     ) {
         homeScreen(
             onCreateProduct = navController::navigateToProductForm,
+            onOpenSecureStorage = navController::navigateToSecureStorage,
         )
         productFormGraph(
             navController = navController,
@@ -37,5 +40,6 @@ fun ModuloOneNavHost(
             },
             onShowMessage = onShowMessage,
         )
+        secureStorageScreen()
     }
 }
