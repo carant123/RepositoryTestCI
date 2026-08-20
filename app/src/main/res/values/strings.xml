@@ -4,6 +4,7 @@
     <!-- Home -->
     <string name="home_title">ModuloOne</string>
     <string name="home_create_product">Nuevo producto</string>
+    <string name="home_open_secure_storage">Almacenamiento seguro</string>
 
     <!-- Formulario: estructura -->
     <string name="product_form_step_counter">Paso %1$d de %2$d</string>
