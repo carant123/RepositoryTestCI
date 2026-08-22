@@ -1,7 +1,9 @@
 package com.template.moduloone.core.data.repository
 
 import android.content.Context
+import androidx.work.Constraints
 import androidx.work.ExistingWorkPolicy
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -57,7 +59,13 @@ class MediaPipeLlmRepository @Inject constructor(
     }
 
     override fun downloadModel(): Flow<Result<LlmModelStatus>> {
-        val request = OneTimeWorkRequestBuilder<LlmModelDownloadWorker>().build()
+        val request = OneTimeWorkRequestBuilder<LlmModelDownloadWorker>()
+            .setConstraints(
+                Constraints.Builder()
+                    .setRequiredNetworkType(NetworkType.CONNECTED)
+                    .build(),
+            )
+            .build()
         workManager.enqueueUniqueWork(
             LlmModelDownloadWorker.UNIQUE_WORK_NAME,
             ExistingWorkPolicy.KEEP,

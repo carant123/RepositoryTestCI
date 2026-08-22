@@ -50,13 +50,22 @@ class LlmModelDownloadWorker @AssistedInject constructor(
 
         return when (downloadResult) {
             is DownloadResult.Success -> {
-                partFile.renameTo(finalFile)
-                WorkerResult.success()
+                if (partFile.renameTo(finalFile)) {
+                    WorkerResult.success()
+                } else {
+                    partFile.delete()
+                    WorkerResult.failure(workDataOf(KEY_ERROR_REASON to ERROR_DOWNLOAD_FAILED))
+                }
             }
 
             is DownloadResult.Error -> {
                 partFile.delete()
-                WorkerResult.failure(workDataOf(KEY_ERROR_REASON to ERROR_DOWNLOAD_FAILED))
+                WorkerResult.failure(
+                    workDataOf(
+                        KEY_ERROR_REASON to ERROR_DOWNLOAD_FAILED,
+                        KEY_ERROR_DETAIL to downloadResult.exception.message,
+                    ),
+                )
             }
 
             DownloadResult.Loading -> WorkerResult.failure(workDataOf(KEY_ERROR_REASON to ERROR_DOWNLOAD_FAILED))
@@ -72,6 +81,7 @@ class LlmModelDownloadWorker @AssistedInject constructor(
         const val KEY_BYTES_DOWNLOADED = "bytes_downloaded"
         const val KEY_TOTAL_BYTES = "total_bytes"
         const val KEY_ERROR_REASON = "error_reason"
+        const val KEY_ERROR_DETAIL = "error_detail"
         const val ERROR_INSUFFICIENT_STORAGE = "INSUFFICIENT_STORAGE"
         const val ERROR_DOWNLOAD_FAILED = "DOWNLOAD_FAILED"
 

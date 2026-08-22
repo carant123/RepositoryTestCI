@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -39,6 +41,7 @@ internal fun AiAssistantScreen(
     )
 }
 
+@Suppress("LongMethod")
 @Composable
 internal fun AiAssistantContent(
     uiState: AiAssistantUiState,
@@ -50,6 +53,7 @@ internal fun AiAssistantContent(
     Column(
         modifier = modifier
             .fillMaxSize()
+            .verticalScroll(rememberScrollState())
             .padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
@@ -68,7 +72,7 @@ internal fun AiAssistantContent(
             is LlmModelStatus.Downloading -> {
                 Text(stringResource(R.string.ai_assistant_downloading))
                 val fraction = if (status.totalBytes > 0) {
-                    status.bytesDownloaded.toFloat() / status.totalBytes.toFloat()
+                    (status.bytesDownloaded.toFloat() / status.totalBytes.toFloat()).coerceIn(0f, 1f)
                 } else {
                     0f
                 }
