@@ -161,6 +161,34 @@ tasks.register("cleanOldBuilds") {
     }
 }
 
+// Task personalizada (fines de aprendizaje / demo DevOps): versionado automatico
+// a partir de git. versionCode = numero de commits (siempre creciente, estable
+// entre maquinas); versionName = ultimo tag si existe, o el SHA corto si no hay
+// tags todavia. Solo reporta/escribe el resultado: no reescribe defaultConfig,
+// porque eso necesitaria resolverse en tiempo de configuracion, no de ejecucion.
+tasks.register("generateVersionInfo") {
+    group = "versioning"
+    description = "Calcula versionCode/versionName desde git y los escribe en version.properties"
+    val versionFile = rootProject.layout.projectDirectory.file("version.properties")
+    val commitCount = providers.exec {
+        workingDir = rootDir
+        commandLine("git", "rev-list", "--count", "HEAD")
+    }.standardOutput.asText
+    val describe = providers.exec {
+        workingDir = rootDir
+        commandLine("git", "describe", "--tags", "--always", "--dirty")
+        isIgnoreExitValue = true
+    }.standardOutput.asText
+    doLast {
+        val versionCode = commitCount.get().trim()
+        val versionName = describe.get().trim()
+        val content = "versionCode=$versionCode\nversionName=$versionName\n"
+        versionFile.asFile.writeText(content)
+        println("versionCode=$versionCode")
+        println("versionName=$versionName")
+    }
+}
+
 ksp {
     // Esquemas de Room versionados en el repo (necesario para migraciones y tests).
     arg("room.schemaLocation", "$projectDir/schemas")
