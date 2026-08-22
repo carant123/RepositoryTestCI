@@ -10,8 +10,13 @@ data object HomeRoute
 fun NavGraphBuilder.homeScreen(
     onCreateProduct: () -> Unit,
     onOpenSecureStorage: () -> Unit,
+    onOpenAiAssistant: () -> Unit,
 ) {
     composable<HomeRoute> {
-        HomeScreen(onCreateProduct = onCreateProduct, onOpenSecureStorage = onOpenSecureStorage)
+        HomeScreen(
+            onCreateProduct = onCreateProduct,
+            onOpenSecureStorage = onOpenSecureStorage,
+            onOpenAiAssistant = onOpenAiAssistant,
+        )
     }
 }

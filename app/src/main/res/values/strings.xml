@@ -65,4 +65,16 @@
     <!-- Almacenamiento seguro: errores -->
     <string name="secure_storage_error_save">No se pudo cifrar el secreto</string>
     <string name="secure_storage_error_reveal">No se pudo descifrar el secreto</string>
+
+    <!-- Asistente IA -->
+    <string name="home_open_ai_assistant">Asistente IA</string>
+    <string name="ai_assistant_title">Asistente IA (Gemma 3 1B)</string>
+    <string name="ai_assistant_download">Descargar modelo (~530MB)</string>
+    <string name="ai_assistant_downloading">Descargando…</string>
+    <string name="ai_assistant_prompt_label">Prompt</string>
+    <string name="ai_assistant_generate">Generar</string>
+    <string name="ai_assistant_response_label">Respuesta: %1$s</string>
+    <string name="ai_assistant_error_download">No se pudo descargar el modelo</string>
+    <string name="ai_assistant_error_storage">No hay espacio suficiente para descargar el modelo</string>
+    <string name="ai_assistant_error_generation">No se pudo generar una respuesta</string>
 </resources>

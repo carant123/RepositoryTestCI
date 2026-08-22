@@ -25,6 +25,7 @@ import com.template.moduloone.core.designsystem.theme.ModuloOneTheme
 internal fun HomeScreen(
     onCreateProduct: () -> Unit,
     onOpenSecureStorage: () -> Unit,
+    onOpenAiAssistant: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(
@@ -44,6 +45,9 @@ internal fun HomeScreen(
         Button(onClick = onOpenSecureStorage) {
             Text(text = stringResource(R.string.home_open_secure_storage))
         }
+        Button(onClick = onOpenAiAssistant) {
+            Text(text = stringResource(R.string.home_open_ai_assistant))
+        }
     }
 }
 
@@ -51,6 +55,6 @@ internal fun HomeScreen(
 @Composable
 private fun HomeScreenPreview() {
     ModuloOneTheme {
-        HomeScreen(onCreateProduct = {}, onOpenSecureStorage = {})
+        HomeScreen(onCreateProduct = {}, onOpenSecureStorage = {}, onOpenAiAssistant = {})
     }
 }
