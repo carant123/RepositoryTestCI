@@ -20,15 +20,16 @@ Two constraints worth knowing before bumping anything:
 - **Detekt is `2.0.0-alpha.6`** (group `dev.detekt`, plugin id `dev.detekt`). It is the only version that has `detekt-rules-ktlint-wrapper`, and compose-rules 0.6.4 depends on it directly. Detekt 1.x is not an option without downgrading both.
 
 ## Commands
-Use `gradlew.bat` on Windows, `./gradlew` on Unix shells. There are **no product flavors**, so task names are unqualified.
+Use `gradlew.bat` on Windows, `./gradlew` on Unix shells. There is one flavor dimension, `environment`, with flavors `dev` / `staging` / `prod` — task names are flavor-qualified.
 
 - **Build everything**: `gradlew.bat build`
-- **Assemble debug**: `gradlew.bat :app:assembleDebug`
-- **Unit tests**: `gradlew.bat :app:testDebugUnitTest`
-- **Single test class**: `gradlew.bat :app:testDebugUnitTest --tests "${rootProjectNamespace}.core.data.repository.ProtoUserDataRepositoryTest"`
+- **Assemble debug (dev flavor)**: `gradlew.bat :app:assembleDevDebug`
+- **Assemble a specific variant**: `gradlew.bat :app:assemble<Flavor><BuildType>`, e.g. `:app:assembleStagingRelease`, `:app:assembleProdRelease`
+- **Unit tests**: `gradlew.bat :app:testDevDebugUnitTest`
+- **Single test class**: `gradlew.bat :app:testDevDebugUnitTest --tests "${rootProjectNamespace}.core.data.repository.ProtoUserDataRepositoryTest"`
 - **Single test method**: append `.` + the method name. Test names are backtick strings with spaces — quote the whole `--tests` value.
-- **Instrumented tests** (needs emulator/device): `gradlew.bat :app:connectedDebugAndroidTest`
-- **Static analysis**: `gradlew.bat :app:detekt`
+- **Instrumented tests** (needs emulator/device): `gradlew.bat :app:connectedDevDebugAndroidTest`
+- **Static analysis**: `gradlew.bat :app:detekt` (not flavor-qualified — Detekt runs once over the shared source set)
 
 ## Architecture
 Single-module Android app (Kotlin, Jetpack Compose, Hilt). What would be separate Gradle modules in Now in Android are **packages inside `:app`**, keeping the same clean-architecture layering — enforced by convention and code review, not by the module graph.
@@ -54,7 +55,7 @@ Base infrastructure is in place; there are **no features**. What exists:
 - Hilt wired end to end (`ModuloOneApplication` is `@HiltAndroidApp`).
 - WorkManager via `Configuration.Provider` + `HiltWorkerFactory`; the default App Startup initializer is removed in the manifest. No workers yet.
 - Proto DataStore holding `UserPreferences` (theme + dynamic color), consumed by `MainActivityViewModel` so the theme reacts to persisted preferences.
-- Retrofit 3 + OkHttp 5 + kotlinx-serialization converter, with Chucker (real in debug, `library-no-op` in release — same API, so `NetworkModule` is not duplicated per variant). `BASE_URL` is a `buildConfigField` placeholder.
+- Retrofit 3 + OkHttp 5 + kotlinx-serialization converter, with Chucker (real in debug, `library-no-op` in release — same API, so `NetworkModule` is not duplicated per variant). `BASE_URL` is a `buildConfigField` placeholder, set per product flavor (see Build configuration below).
 - **Room is intentionally absent.** The convention is one database per feature entity, and Room does not compile without entities. It arrives with the first feature.
 - `navigation/PlaceholderNavigation.kt` is **temporary scaffolding**: a NavHost needs a `startDestination` and no feature exists. The first real feature should replace it and delete that file. Do not copy it as a pattern.
 
@@ -70,7 +71,7 @@ Base infrastructure is in place; there are **no features**. What exists:
 ### Build configuration
 No `build-logic/convention` layer: with one module, the Android/Kotlin/Compose/Hilt/Detekt setup is configured directly in `app/build.gradle.kts`.
 
-**No product flavors and no `benchmark` build type.** Only `debug` and `release`. If staging/production flavors are added later, move `BASE_URL` from `defaultConfig` into each flavor — and note that every task name becomes flavor-qualified.
+**One flavor dimension, `environment`, with `dev` / `staging` / `prod`.** No `benchmark` build type — only `debug` and `release` combine with each flavor, for six variants total (`devDebug`, `devRelease`, `stagingDebug`, `stagingRelease`, `prodDebug`, `prodRelease`). `BASE_URL` lives per flavor, not in `defaultConfig`. `dev` and `staging` carry an `applicationIdSuffix` (`.dev` / `.staging`) and `versionNameSuffix` (`-dev` / `-staging`) so all three can be installed side by side on one device; `prod` has neither. Every Gradle task name is flavor-qualified as a result (see Commands above).
 
 **Macrobenchmark / Baseline Profiles are not set up.** They need a separate `com.android.test` module (`:benchmark`), because an instrumentation-test APK must be built and installed separately from the app it measures. The catalog already carries `androidx.baselineprofile`, `benchmark-macro-junit4` and `uiautomator` for that day; `androidx.profileinstaller` (the app-side half) is already a dependency.
 
