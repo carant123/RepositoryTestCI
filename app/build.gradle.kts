@@ -110,6 +110,14 @@ detekt {
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
 }
 
+// Task personalizada (fines de aprendizaje / demo DevOps): un solo comando que
+// encadena analisis estatico + unit tests de las tres variantes de environment.
+tasks.register("verifyAll") {
+    group = "verification"
+    description = "Corre detekt y los unit tests de dev/staging/prod en un solo comando"
+    dependsOn("detekt", "testDevDebugUnitTest", "testStagingDebugUnitTest", "testProdDebugUnitTest")
+}
+
 ksp {
     // Esquemas de Room versionados en el repo (necesario para migraciones y tests).
     arg("room.schemaLocation", "$projectDir/schemas")
