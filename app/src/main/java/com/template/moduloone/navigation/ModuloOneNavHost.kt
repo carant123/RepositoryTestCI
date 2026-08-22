@@ -4,6 +4,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
+import com.template.moduloone.feature.aiassistant.aiAssistantScreen
+import com.template.moduloone.feature.aiassistant.navigateToAiAssistant
 import com.template.moduloone.feature.home.HomeRoute
 import com.template.moduloone.feature.home.homeScreen
 import com.template.moduloone.feature.productform.navigateToProductForm
@@ -29,6 +31,7 @@ fun ModuloOneNavHost(
         homeScreen(
             onCreateProduct = navController::navigateToProductForm,
             onOpenSecureStorage = navController::navigateToSecureStorage,
+            onOpenAiAssistant = navController::navigateToAiAssistant,
         )
         productFormGraph(
             navController = navController,
@@ -41,5 +44,6 @@ fun ModuloOneNavHost(
             onShowMessage = onShowMessage,
         )
         secureStorageScreen()
+        aiAssistantScreen()
     }
 }
