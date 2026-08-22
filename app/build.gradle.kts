@@ -118,6 +118,23 @@ tasks.register("verifyAll") {
     dependsOn("detekt", "testDevDebugUnitTest", "testStagingDebugUnitTest", "testProdDebugUnitTest")
 }
 
+// Task personalizada (fines de aprendizaje / demo DevOps): genera CHANGELOG.md
+// a partir del historial de git. providers.exec { } difiere la ejecucion real
+// hasta doLast, lo que mantiene la task compatible con configuration cache.
+tasks.register("generateChangelog") {
+    group = "documentation"
+    description = "Genera CHANGELOG.md con los ultimos 50 commits del repositorio"
+    val changelogFile = rootProject.layout.projectDirectory.file("CHANGELOG.md")
+    val gitLog = providers.exec {
+        workingDir = rootDir
+        commandLine("git", "log", "--pretty=format:- %s (%h)", "-n", "50")
+    }.standardOutput.asText
+    doLast {
+        val header = "# Changelog\n\nGenerado automaticamente con \$gradlew.bat generateChangelog.\n\n"
+        changelogFile.asFile.writeText(header + gitLog.get() + "\n")
+    }
+}
+
 ksp {
     // Esquemas de Room versionados en el repo (necesario para migraciones y tests).
     arg("room.schemaLocation", "$projectDir/schemas")
