@@ -183,6 +183,9 @@ dependencies {
     debugImplementation(libs.chucker)
     releaseImplementation(libs.chucker.no.op)
 
+    // ---------------- MediaPipe LLM Inference (Gemma 3 1B) --------------------
+    implementation(libs.mediapipe.tasks.genai)
+
     // ------------------------ Baseline Profiles (lado app) --------------------
     implementation(libs.androidx.profileinstaller)
 
