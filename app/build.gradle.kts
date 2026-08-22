@@ -37,10 +37,29 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
 
-        // Sin product flavors: un unico BASE_URL. Si mas adelante se anaden
-        // flavors staging/production, este campo se mueve a cada flavor.
-        buildConfigField("String", "BASE_URL", "\"https://example.com/api/\"")
+    // Una sola dimension (environment): dev / staging / prod.
+    // BASE_URL vive por flavor, no en defaultConfig.
+    flavorDimensions += "environment"
+
+    productFlavors {
+        create("dev") {
+            dimension = "environment"
+            applicationIdSuffix = ".dev"
+            versionNameSuffix = "-dev"
+            buildConfigField("String", "BASE_URL", "\"https://dev.example.com/api/\"")
+        }
+        create("staging") {
+            dimension = "environment"
+            applicationIdSuffix = ".staging"
+            versionNameSuffix = "-staging"
+            buildConfigField("String", "BASE_URL", "\"https://staging.example.com/api/\"")
+        }
+        create("prod") {
+            dimension = "environment"
+            buildConfigField("String", "BASE_URL", "\"https://example.com/api/\"")
+        }
     }
 
     // Restriccion de la API key por SHA-1 en el proveedor: gradlew.bat signingReport
