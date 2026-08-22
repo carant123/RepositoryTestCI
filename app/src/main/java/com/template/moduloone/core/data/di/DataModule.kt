@@ -4,8 +4,10 @@ import com.template.moduloone.core.data.crypto.KeystoreSecretCipher
 import com.template.moduloone.core.data.crypto.SecretCipher
 import com.template.moduloone.core.data.repository.EncryptedSecureStorageRepository
 import com.template.moduloone.core.data.repository.FakeProductRepository
+import com.template.moduloone.core.data.repository.MediaPipeLlmRepository
 import com.template.moduloone.core.data.repository.ProtoProductDraftRepository
 import com.template.moduloone.core.data.repository.ProtoUserDataRepository
+import com.template.moduloone.core.domain.repository.LlmRepository
 import com.template.moduloone.core.domain.repository.ProductDraftRepository
 import com.template.moduloone.core.domain.repository.ProductRepository
 import com.template.moduloone.core.domain.repository.SecureStorageRepository
@@ -53,4 +55,8 @@ abstract class DataModule {
     abstract fun bindsSecureStorageRepository(
         impl: EncryptedSecureStorageRepository,
     ): SecureStorageRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsLlmRepository(impl: MediaPipeLlmRepository): LlmRepository
 }
