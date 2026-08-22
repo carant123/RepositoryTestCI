@@ -24,3 +24,6 @@ Thumbs.db
 /secrets.properties
 /keystore.properties
 /release.keystore
+
+# Generado por la task generateChangelog
+/CHANGELOG.md
