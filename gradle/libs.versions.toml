@@ -55,6 +55,9 @@ secretsGradlePlugin = "2.0.1"
 # --- Diagnostico ----------------------------------------------------------
 chucker = "4.3.1"
 
+# --- MediaPipe LLM Inference (Gemma 3 1B) ----------------------------------
+mediapipeTasksGenai = "0.10.27"
+
 # --- Testing / benchmarking ----------------------------------------------
 junit = "4.13.2"
 junitVersion = "1.3.0"
@@ -160,6 +163,9 @@ compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", ver
 # =============================== 7. DIAGNOSTICO ==============================
 chucker = { group = "com.github.chuckerteam.chucker", name = "library", version.ref = "chucker" }
 chucker-no-op = { group = "com.github.chuckerteam.chucker", name = "library-no-op", version.ref = "chucker" }
+
+# ================== MediaPipe LLM Inference (Gemma 3 1B) =====================
+mediapipe-tasks-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeTasksGenai" }
 
 # ================================ 8. TESTING =================================
 junit = { group = "junit", name = "junit", version.ref = "junit" }
