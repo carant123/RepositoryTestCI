@@ -135,6 +135,32 @@ tasks.register("generateChangelog") {
     }
 }
 
+// Task personalizada (fines de aprendizaje / demo DevOps): borra APKs/AABs
+// viejos de build/outputs para no acumular artefactos en una maquina de CI.
+tasks.register("cleanOldBuilds") {
+    group = "build"
+    description = "Borra APKs/AABs en build/outputs con mas de 7 dias de antiguedad"
+    val outputsDir = layout.buildDirectory.dir("outputs")
+    val retentionDays = 7L
+    doLast {
+        val dir = outputsDir.get().asFile
+        if (!dir.exists()) {
+            println("build/outputs no existe todavia, nada que limpiar.")
+            return@doLast
+        }
+        val cutoffMillis = System.currentTimeMillis() - retentionDays * 24 * 60 * 60 * 1000
+        val staleFiles = dir.walkTopDown()
+            .filter { it.isFile && it.extension in setOf("apk", "aab") }
+            .filter { it.lastModified() < cutoffMillis }
+            .toList()
+        staleFiles.forEach { file ->
+            println("Borrando build antiguo: ${file.relativeTo(dir)}")
+            file.delete()
+        }
+        println("${staleFiles.size} archivo(s) borrado(s) (retencion: $retentionDays dias)")
+    }
+}
+
 ksp {
     // Esquemas de Room versionados en el repo (necesario para migraciones y tests).
     arg("room.schemaLocation", "$projectDir/schemas")
