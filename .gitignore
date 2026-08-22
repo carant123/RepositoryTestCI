@@ -27,3 +27,6 @@ Thumbs.db
 
 # Generado por la task generateChangelog
 /CHANGELOG.md
+
+# Generado por la task generateVersionInfo
+/version.properties
