@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "ModuloOne"
 include(":app")
+include(":benchmark")
