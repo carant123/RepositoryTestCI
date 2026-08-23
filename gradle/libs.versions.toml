@@ -56,6 +56,7 @@ secretsGradlePlugin = "2.0.1"
 
 # --- Diagnostico ----------------------------------------------------------
 chucker = "4.3.1"
+leakcanary = "2.14"
 
 # --- Firebase / observabilidad ---------------------------------------------
 # Plugins aplicados solo si existe app/google-services.json (ver app/build.gradle.kts).
@@ -171,6 +172,7 @@ compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", ver
 # =============================== 7. DIAGNOSTICO ==============================
 chucker = { group = "com.github.chuckerteam.chucker", name = "library", version.ref = "chucker" }
 chucker-no-op = { group = "com.github.chuckerteam.chucker", name = "library-no-op", version.ref = "chucker" }
+leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
 
 # Firebase Crashlytics: version fijada por el BOM, sin version.ref propio.
 firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }

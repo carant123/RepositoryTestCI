@@ -1,5 +1,10 @@
 package com.template.moduloone
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
@@ -12,7 +17,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.core.content.ContextCompat
 import androidx.navigation.compose.rememberNavController
 import com.template.moduloone.navigation.ModuloOneNavHost
 
@@ -26,6 +33,8 @@ import com.template.moduloone.navigation.ModuloOneNavHost
  */
 @Composable
 fun ModuloOneApp(modifier: Modifier = Modifier) {
+    RequestDebugNotificationPermission()
+
     val navController = rememberNavController()
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -48,5 +57,30 @@ fun ModuloOneApp(modifier: Modifier = Modifier) {
             onShowMessage = { messageRes -> pendingMessageRes = messageRes },
             modifier = Modifier.padding(innerPadding),
         )
+    }
+}
+
+/**
+ * Chucker y LeakCanary (debugImplementation-only) muestran su UI via notificaciones.
+ * En Android 13+ eso requiere POST_NOTIFICATIONS en runtime; a diferencia de LeakCanary,
+ * Chucker no se autosolicita el permiso, asi que lo pedimos aqui, solo en debug.
+ */
+@Composable
+private fun RequestDebugNotificationPermission() {
+    if (!BuildConfig.DEBUG || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+
+    val context = LocalContext.current
+    val permissionLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) {}
+
+    LaunchedEffect(Unit) {
+        val isGranted = ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.POST_NOTIFICATIONS,
+        ) == PackageManager.PERMISSION_GRANTED
+        if (!isGranted) {
+            permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
     }
 }
