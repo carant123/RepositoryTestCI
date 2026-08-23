@@ -24,6 +24,7 @@ Thumbs.db
 /secrets.properties
 /keystore.properties
 /release.keystore
+/app/google-services.json
 
 # Generado por la task generateChangelog
 /CHANGELOG.md

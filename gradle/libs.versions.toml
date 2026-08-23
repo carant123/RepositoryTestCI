@@ -57,6 +57,12 @@ secretsGradlePlugin = "2.0.1"
 # --- Diagnostico ----------------------------------------------------------
 chucker = "4.3.1"
 
+# --- Firebase / observabilidad ---------------------------------------------
+# Plugins aplicados solo si existe app/google-services.json (ver app/build.gradle.kts).
+googleServices = "4.5.0"
+firebaseCrashlyticsPlugin = "3.0.8"
+firebaseBom = "34.18.0"
+
 # --- MediaPipe LLM Inference (Gemma 3 1B) ----------------------------------
 mediapipeTasksGenai = "0.10.27"
 
@@ -166,6 +172,10 @@ compose-rules-detekt = { group = "io.nlopez.compose.rules", name = "detekt", ver
 chucker = { group = "com.github.chuckerteam.chucker", name = "library", version.ref = "chucker" }
 chucker-no-op = { group = "com.github.chuckerteam.chucker", name = "library-no-op", version.ref = "chucker" }
 
+# Firebase Crashlytics: version fijada por el BOM, sin version.ref propio.
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-crashlytics = { group = "com.google.firebase", name = "firebase-crashlytics" }
+
 # ================== MediaPipe LLM Inference (Gemma 3 1B) =====================
 mediapipe-tasks-genai = { group = "com.google.mediapipe", name = "tasks-genai", version.ref = "mediapipeTasksGenai" }
 
@@ -215,3 +225,7 @@ baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 
 # --- Secrets ---
 secrets-gradle-plugin = { id = "com.google.android.libraries.mapsplatform.secrets-gradle-plugin", version.ref = "secretsGradlePlugin" }
+
+# --- Firebase (aplicados condicionalmente, ver app/build.gradle.kts) ---
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "firebaseCrashlyticsPlugin" }
