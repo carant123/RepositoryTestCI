@@ -440,11 +440,11 @@ Then poll `adb shell getprop sys.boot_completed` until it prints `1` before cont
 
 - [ ] **Step 4: Run the generator**
 
-Run: `gradlew.bat :app:generateProdBenchmarkBaselineProfile`
+**Confirmed real task name (found during this task): `gradlew.bat :app:generateProdReleaseBaselineProfile`** — lives on `:app`, not `:benchmark` (the generator's own `collectProd...BaselineProfile` tasks live on `:benchmark`, but the one to actually run is the aggregating one on `:app`). Confirm with `gradlew.bat :app:tasks --all | grep -i baselineprofile` (or PowerShell `Select-String`) if re-verifying — `androidx.baselineprofile` also exposes a `generateProdBaselineProfile` aggregate task; `generateProdReleaseBaselineProfile` is the one that targets the shipping `prodRelease` variant specifically.
 
-Note: confirm the exact task name first with `gradlew.bat :benchmark:tasks --all | grep -i baselineprofile` (or the PowerShell equivalent `Select-String`) — the `androidx.baselineprofile` plugin derives task names from the variant, and the precise casing/variant suffix (e.g. `generateProdBenchmarkBaselineProfile` vs `generateProdReleaseBaselineProfile`) must be confirmed against that listing before running it.
+Run: `gradlew.bat :app:generateProdReleaseBaselineProfile`
 
-Expected: BUILD SUCCESSFUL, installs both the `prodBenchmark` app APK and the `:benchmark` test APK, runs the collection, uninstalls them.
+Expected: BUILD SUCCESSFUL, installs both the `prodRelease` app APK (built via the `benchmark` build type's matching) and the `:benchmark` test APK, runs the collection, uninstalls them.
 
 - [ ] **Step 5: Verify the profile was written**
 
@@ -516,12 +516,31 @@ private const val STARTUP_ITERATIONS = 5
 - [ ] **Step 2: Confirm the exact connected-test task name**
 
 Run: `gradlew.bat :benchmark:tasks --all | grep -i connected` (or PowerShell `Select-String`)
-Expected: following this project's own naming convention (`CLAUDE.md` documents `:app:connectedDevDebugAndroidTest`, i.e. `connected<Flavor><BuildType>AndroidTest`), the task for a module with flavor `prod` and build type `benchmark` should be `connectedProdBenchmarkAndroidTest`. Confirm that exact name appears in the listing before running it — this is a plan-text ruling (documented uncertainty, same class as Task 3 Step 4's task-name check), not a guess to make silently.
+Expected: the plan's original guess (`connectedProdBenchmarkAndroidTest`, following the naive `connected<Flavor><BuildType>AndroidTest` pattern) does **not** exist. **Confirmed real name (found during this task): `connectedProdBenchmarkBenchmarkAndroidTest`.** `androidx.baselineprofile` auto-generates extra companion build types on `:benchmark` itself (crossing its own manually-declared `benchmark` build type with the plugin's automatic `nonMinified`/`release` companions), producing 4 real connected-test tasks instead of 1:
+`connectedProdBenchmarkBenchmarkAndroidTest`, `connectedProdBenchmarkReleaseAndroidTest`, `connectedProdNonMinifiedBenchmarkAndroidTest`, `connectedProdNonMinifiedReleaseAndroidTest`. Use `connectedProdBenchmarkBenchmarkAndroidTest` — verified to build and install `:app`'s `prodRelease` variant, the one carrying Task 3's generated profile. Still worth re-confirming with the grep above in case a future plugin/AGP version changes this naming again.
+
+- [ ] **Step 2a: Persist the emulator-error suppression (ruling, found during this task)**
+
+`androidx.benchmark` hard-fails startup benchmarks with `AssertionError: ERRORS (not suppressed): EMULATOR` by default when running on an emulator (not a physical device) — a deliberate gate, since emulator timing is noisier. This project has no physical-device farm anywhere in its setup (every benchmark/manual test in this whole plan ran on the `Pixel_8_Pro` AVD) and does not intend to add one, so suppress it permanently rather than requiring a `-P` flag on every invocation forever.
+
+In `benchmark/build.gradle.kts`, add to `defaultConfig` (inside the `android { }` block, alongside `testInstrumentationRunner`):
+```kotlin
+    defaultConfig {
+        minSdk = 24
+        targetSdk = 37
+
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Este proyecto no tiene farm de dispositivos fisicos: todo macrobenchmark
+        // corre en emulador. Sin esto, androidx.benchmark falla duro con
+        // "ERRORS (not suppressed): EMULATOR" en cada corrida.
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
+    }
+```
 
 - [ ] **Step 3: Run the benchmark**
 
-Run: `gradlew.bat :benchmark:connectedProdBenchmarkAndroidTest` (substitute the name confirmed in Step 2 if different)
-Expected: BUILD SUCCESSFUL, both tests report `PASSED`. Emulator timing is expected to be noisier than real hardware — a numeric result (not a crash) is the bar for this task, not a specific millisecond value.
+Run: `gradlew.bat :benchmark:connectedProdBenchmarkBenchmarkAndroidTest`
+Expected: BUILD SUCCESSFUL, both tests report `PASSED` — without needing any `-P` command-line flag now that Step 2a persists the suppression. Emulator timing is expected to be noisier than real hardware — a numeric result (not a crash) is the bar for this task, not a specific millisecond value.
 
 - [ ] **Step 4: Check the results output**
 
@@ -531,7 +550,7 @@ Expected: at least one `*-benchmarkData.json` file, one per test, containing `St
 - [ ] **Step 5: Commit**
 
 ```bash
-git add benchmark/src/main/java/com/template/moduloone/benchmark/StartupBenchmark.kt
+git add benchmark/src/main/java/com/template/moduloone/benchmark/StartupBenchmark.kt benchmark/build.gradle.kts
 git commit -m "Add StartupBenchmark comparing no-compilation vs baseline-profile cold start"
 ```
 
@@ -563,9 +582,15 @@ automatically by `androidx.profileinstaller`) and `StartupBenchmark`
 (compares cold-start timing with/without that profile). Both need a
 connected device/emulator and are **not** part of `verifyAll`/`verifyCi`.
 Regenerate the profile after a meaningful UI/navigation change with
-`gradlew.bat :app:generateProdBenchmarkBaselineProfile` (confirm the exact
-task name via `gradlew.bat :benchmark:tasks --all`); run the timing
-comparison with `gradlew.bat :benchmark:connectedBenchmarkAndroidTest`.
+`gradlew.bat :app:generateProdReleaseBaselineProfile`; run the timing
+comparison with `gradlew.bat :benchmark:connectedProdBenchmarkBenchmarkAndroidTest`
+(both confirmed exact task names — `androidx.baselineprofile` also exposes
+similarly-named sibling tasks for its own auto-generated companion build
+types, so re-confirm with `gradlew.bat :app:tasks --all` /
+`gradlew.bat :benchmark:tasks --all` if this ever stops matching after a
+plugin/AGP upgrade). Never run a bare `gradlew.bat build` in this project —
+`androidx.baselineprofile` inflates the variant matrix enough to exhaust the
+default 2 GiB Gradle heap; use `gradlew.bat detekt verifyAll` instead.
 ```
 
 - [ ] **Step 3: Run the full verification gate**
