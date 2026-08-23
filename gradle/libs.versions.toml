@@ -49,6 +49,7 @@ kotlinxCollectionsImmutable = "0.5.1"
 # --- Calidad de codigo ----------------------------------------------------
 detekt = "2.0.0-alpha.6"
 composeRules = "0.6.4"
+kover = "0.9.9"
 
 # --- Secrets ----------------------------------------------------------------
 secretsGradlePlugin = "2.0.1"
@@ -208,6 +209,7 @@ hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 
 # --- Calidad, datos y rendimiento ---
 detekt = { id = "dev.detekt", version.ref = "detekt" }
+kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 protobuf = { id = "com.google.protobuf", version.ref = "protobufPlugin" }
 baselineprofile = { id = "androidx.baselineprofile", version.ref = "benchmark" }
 
