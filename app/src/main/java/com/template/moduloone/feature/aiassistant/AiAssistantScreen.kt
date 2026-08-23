@@ -1,20 +1,24 @@
 package com.template.moduloone.feature.aiassistant
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
-import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.template.moduloone.R
 import com.template.moduloone.core.designsystem.theme.ModuloOneTheme
 import com.template.moduloone.core.model.LlmModelStatus
+import kotlin.math.roundToInt
 
 @Composable
 internal fun AiAssistantScreen(
@@ -76,10 +81,20 @@ internal fun AiAssistantContent(
                 } else {
                     0f
                 }
-                LinearProgressIndicator(
-                    progress = { fraction },
+                Box(
                     modifier = Modifier.fillMaxWidth(),
-                )
+                    contentAlignment = Alignment.Center,
+                ) {
+                    CircularProgressIndicator(
+                        progress = { fraction },
+                        modifier = Modifier.size(DOWNLOAD_PROGRESS_SIZE_DP.dp),
+                        strokeWidth = DOWNLOAD_PROGRESS_STROKE_DP.dp,
+                    )
+                    Text(
+                        text = "${(fraction * PERCENT_MAX).roundToInt()}%",
+                        style = MaterialTheme.typography.titleLarge,
+                    )
+                }
             }
 
             LlmModelStatus.Ready -> {
@@ -95,7 +110,15 @@ internal fun AiAssistantContent(
                     onClick = onGenerateClick,
                     enabled = !uiState.isGenerating && uiState.prompt.isNotBlank(),
                 ) {
-                    Text(stringResource(R.string.ai_assistant_generate))
+                    if (uiState.isGenerating) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(GENERATE_PROGRESS_SIZE_DP.dp),
+                            strokeWidth = GENERATE_PROGRESS_STROKE_DP.dp,
+                            color = LocalContentColor.current,
+                        )
+                    } else {
+                        Text(stringResource(R.string.ai_assistant_generate))
+                    }
                 }
                 uiState.response?.let { response ->
                     Text(
@@ -116,6 +139,11 @@ internal fun AiAssistantContent(
 }
 
 private const val PROMPT_FIELD_HEIGHT_DP = 160
+private const val DOWNLOAD_PROGRESS_SIZE_DP = 120
+private const val DOWNLOAD_PROGRESS_STROKE_DP = 8
+private const val PERCENT_MAX = 100
+private const val GENERATE_PROGRESS_SIZE_DP = 20
+private const val GENERATE_PROGRESS_STROKE_DP = 2
 
 @Preview(showBackground = true)
 @Composable
