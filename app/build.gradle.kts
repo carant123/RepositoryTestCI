@@ -338,6 +338,7 @@ dependencies {
     // ------------------------------ Diagnostico -------------------------------
     debugImplementation(libs.chucker)
     releaseImplementation(libs.chucker.no.op)
+    debugImplementation(libs.leakcanary.android)
 
     // Compila siempre; sin google-services.json queda inerte (ver CRASHLYTICS_CONFIGURED).
     implementation(platform(libs.firebase.bom))
