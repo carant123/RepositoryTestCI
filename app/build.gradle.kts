@@ -14,6 +14,7 @@ plugins {
     alias(libs.plugins.protobuf)
     alias(libs.plugins.secrets.gradle.plugin)
     alias(libs.plugins.kover)
+    alias(libs.plugins.baselineprofile)
     // apply false: se activan mas abajo solo si existe app/google-services.json,
     // igual que el signingConfig de release solo se activa si existe keystore.properties.
     alias(libs.plugins.google.services) apply false
@@ -108,6 +109,13 @@ android {
             optimization {
                 enable = false
             }
+        }
+        create("benchmark") {
+            initWith(getByName("release"))
+            signingConfig = signingConfigs.getByName("debug")
+            matchingFallbacks += listOf("release")
+            isDebuggable = false
+            isProfileable = true
         }
     }
     compileOptions {
@@ -339,6 +347,13 @@ dependencies {
     debugImplementation(libs.chucker)
     releaseImplementation(libs.chucker.no.op)
     debugImplementation(libs.leakcanary.android)
+
+    // ------------------------- Macrobenchmark / Baseline Profile -------------
+    // NetworkModule (main) referencia ChuckerInterceptor; initWith("release") NO
+    // copia configuraciones de dependencias (solo propiedades del BuildType), asi
+    // que "benchmark" necesita su propio wiring del artefacto no-op para compilar.
+    "benchmarkImplementation"(libs.chucker.no.op)
+    baselineProfile(project(":benchmark"))
 
     // Compila siempre; sin google-services.json queda inerte (ver CRASHLYTICS_CONFIGURED).
     implementation(platform(libs.firebase.bom))
