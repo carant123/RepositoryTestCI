@@ -111,11 +111,20 @@ detekt {
 }
 
 // Task personalizada (fines de aprendizaje / demo DevOps): un solo comando que
-// encadena analisis estatico + unit tests de las tres variantes de environment.
+// encadena analisis estatico (Detekt + Android Lint completo) y los unit tests
+// de las tres variantes de environment.
 tasks.register("verifyAll") {
     group = "verification"
-    description = "Corre detekt y los unit tests de dev/staging/prod en un solo comando"
-    dependsOn("detekt", "testDevDebugUnitTest", "testStagingDebugUnitTest", "testProdDebugUnitTest")
+    description = "Corre detekt, lint y los unit tests de dev/staging/prod en un solo comando"
+    dependsOn(
+        "detekt",
+        "lintDevDebug",
+        "lintStagingDebug",
+        "lintProdDebug",
+        "testDevDebugUnitTest",
+        "testStagingDebugUnitTest",
+        "testProdDebugUnitTest",
+    )
 }
 
 // Task personalizada (fines de aprendizaje / demo DevOps): genera CHANGELOG.md

@@ -8,7 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import okhttp3.OkHttpClient
-import java.time.Duration
+import java.util.concurrent.TimeUnit
 import javax.inject.Qualifier
 import javax.inject.Singleton
 
@@ -29,7 +29,7 @@ object LlmModule {
     @Singleton
     @LlmDownloadClient
     fun providesLlmDownloadClient(): OkHttpClient = OkHttpClient.Builder()
-        .callTimeout(Duration.ofMinutes(DOWNLOAD_TIMEOUT_MINUTES))
+        .callTimeout(DOWNLOAD_TIMEOUT_MINUTES, TimeUnit.MINUTES)
         .build()
 
     @Provides
