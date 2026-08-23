@@ -1,6 +1,7 @@
 package com.template.moduloone.core.data.network
 
 import com.template.moduloone.core.common.di.DispatcherProvider
+import com.template.moduloone.core.common.logging.AppLogger
 import com.template.moduloone.core.common.result.Result
 import com.template.moduloone.core.common.result.resultOf
 import com.template.moduloone.core.data.di.LlmDownloadClient
@@ -23,6 +24,7 @@ import javax.inject.Inject
 class ModelDownloader @Inject constructor(
     @param:LlmDownloadClient private val client: OkHttpClient,
     private val dispatcherProvider: DispatcherProvider,
+    private val appLogger: AppLogger,
 ) {
 
     suspend fun download(
@@ -63,6 +65,10 @@ class ModelDownloader @Inject constructor(
                     }
                 }
                 onProgress(downloadedBytes, totalBytes)
+            }
+        }.also { result ->
+            if (result is Result.Error) {
+                appLogger.logError(result.exception, "ModelDownloader.download fallo: $url")
             }
         }
     }

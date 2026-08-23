@@ -1,6 +1,7 @@
 package com.template.moduloone.core.data.network
 
 import com.template.moduloone.core.common.result.Result
+import com.template.moduloone.core.testing.FakeAppLogger
 import com.template.moduloone.core.testing.TestDispatcherProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -27,14 +28,17 @@ class ModelDownloaderTest {
 
     private lateinit var server: MockWebServer
     private lateinit var downloader: ModelDownloader
+    private lateinit var appLogger: FakeAppLogger
 
     @Before
     fun setUp() {
         server = MockWebServer()
         server.start()
+        appLogger = FakeAppLogger()
         downloader = ModelDownloader(
             client = OkHttpClient(),
             dispatcherProvider = TestDispatcherProvider(UnconfinedTestDispatcher()),
+            appLogger = appLogger,
         )
     }
 
@@ -92,6 +96,7 @@ class ModelDownloaderTest {
         )
 
         assertTrue(result is Result.Error)
+        assertEquals(1, appLogger.errors.size)
     }
 
     @Test

@@ -6,6 +6,7 @@ import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.template.moduloone.BuildConfig
+import com.template.moduloone.core.common.logging.AppLogger
 import com.template.moduloone.core.data.network.ModelDownloader
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -24,6 +25,7 @@ class LlmModelDownloadWorker @AssistedInject constructor(
     @Assisted appContext: Context,
     @Assisted workerParams: WorkerParameters,
     private val modelDownloader: ModelDownloader,
+    private val appLogger: AppLogger,
 ) : CoroutineWorker(appContext, workerParams) {
 
     override suspend fun doWork(): WorkerResult {
@@ -59,6 +61,7 @@ class LlmModelDownloadWorker @AssistedInject constructor(
             }
 
             is DownloadResult.Error -> {
+                appLogger.logEvent("LlmModelDownloadWorker: descarga fallida, borrando .part")
                 partFile.delete()
                 WorkerResult.failure(
                     workDataOf(
