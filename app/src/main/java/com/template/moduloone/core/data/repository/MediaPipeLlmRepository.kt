@@ -9,6 +9,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.google.mediapipe.tasks.genai.llminference.LlmInference
 import com.template.moduloone.core.common.di.DispatcherProvider
+import com.template.moduloone.core.common.logging.AppLogger
 import com.template.moduloone.core.common.result.Result
 import com.template.moduloone.core.common.result.resultOf
 import com.template.moduloone.core.data.worker.LlmModelDownloadWorker
@@ -44,6 +45,7 @@ class MediaPipeLlmRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val workManager: WorkManager,
     private val dispatcherProvider: DispatcherProvider,
+    private val appLogger: AppLogger,
 ) : LlmRepository {
 
     private var llmInference: LlmInference? = null
@@ -80,6 +82,10 @@ class MediaPipeLlmRepository @Inject constructor(
             resultOf {
                 val inference = llmInference ?: createLlmInference().also { llmInference = it }
                 inference.generateResponse(prompt)
+            }.also { result ->
+                if (result is Result.Error) {
+                    appLogger.logError(result.exception, "LLM generateResponse fallo")
+                }
             }
         }
 

@@ -1,7 +1,9 @@
 package com.template.moduloone.core.data.di
 
+import com.template.moduloone.core.common.logging.AppLogger
 import com.template.moduloone.core.data.crypto.KeystoreSecretCipher
 import com.template.moduloone.core.data.crypto.SecretCipher
+import com.template.moduloone.core.data.logging.CrashlyticsLogger
 import com.template.moduloone.core.data.repository.EncryptedSecureStorageRepository
 import com.template.moduloone.core.data.repository.FakeProductRepository
 import com.template.moduloone.core.data.repository.MediaPipeLlmRepository
@@ -59,4 +61,8 @@ abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindsLlmRepository(impl: MediaPipeLlmRepository): LlmRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindsAppLogger(impl: CrashlyticsLogger): AppLogger
 }

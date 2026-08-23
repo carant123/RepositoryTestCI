@@ -14,6 +14,10 @@ plugins {
     alias(libs.plugins.protobuf)
     alias(libs.plugins.secrets.gradle.plugin)
     alias(libs.plugins.kover)
+    // apply false: se activan mas abajo solo si existe app/google-services.json,
+    // igual que el signingConfig de release solo se activa si existe keystore.properties.
+    alias(libs.plugins.google.services) apply false
+    alias(libs.plugins.firebase.crashlytics) apply false
 }
 
 // Ausente en CI/otras maquinas: assembleRelease sigue compilando, solo queda sin firmar.
@@ -22,6 +26,15 @@ val keystoreProperties = Properties().apply {
     if (keystorePropertiesFile.exists()) {
         load(FileInputStream(keystorePropertiesFile))
     }
+}
+
+// Ausente en CI/otras maquinas / sin proyecto de Firebase creado todavia: el build
+// sigue compilando igual, solo queda sin Crashlytics activo (ver CRASHLYTICS_CONFIGURED
+// mas abajo y su uso en ModuloOneApplication).
+val googleServicesFile = file("google-services.json")
+if (googleServicesFile.exists()) {
+    apply(plugin = "com.google.gms.google-services")
+    apply(plugin = "com.google.firebase.crashlytics")
 }
 
 android {
@@ -38,6 +51,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+
+        buildConfigField("boolean", "CRASHLYTICS_CONFIGURED", "${googleServicesFile.exists()}")
     }
 
     // Una sola dimension (environment): dev / staging / prod.
@@ -323,6 +338,10 @@ dependencies {
     // ------------------------------ Diagnostico -------------------------------
     debugImplementation(libs.chucker)
     releaseImplementation(libs.chucker.no.op)
+
+    // Compila siempre; sin google-services.json queda inerte (ver CRASHLYTICS_CONFIGURED).
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.crashlytics)
 
     // ---------------- MediaPipe LLM Inference (Gemma 3 1B) --------------------
     implementation(libs.mediapipe.tasks.genai)
