@@ -38,6 +38,22 @@ para acelerar la compilación AOT del código Compose/navegación.
   flavor (misma dimensión `environment`) — no necesita replicar `dev`/
   `staging`, ya que el código medido es el mismo entre flavors (solo cambia
   `BASE_URL`/`applicationIdSuffix`, irrelevante para el perfil de bytecode).
+- **Namespace del manifiesto de `:benchmark`: `res/android`, no `res-auto`**
+  (descubierto durante la Task 2, confirmado contra un build real). El plan
+  original tenía `xmlns:android="http://schemas.android.com/apk/res-auto"`
+  — correcto para atributos custom en XML de recursos, nunca para el
+  prefijo `android:` de un manifiesto. Con la URI incorrecta, este
+  manifiesto "gana" el binding del prefijo `android` al fusionarse con los
+  manifiestos de androidx.benchmark/androidx.test, que sí usan la URI real
+  — invisible hasta que se arma una variante que combina ambos, momento en
+  que AAPT falla con "missing attribute 'android:name'" en casi todo el
+  árbol.
+- **Verificación con `verifyAll`, no con `build`**: `androidx.baselineprofile`
+  autogenera variantes companion no-debug (`benchmarkRelease`,
+  `nonMinifiedRelease`, y una autoreferencial `benchmarkBenchmark` porque
+  `:benchmark` ya tiene su propio build type llamado `benchmark`) que un
+  `build` genérico intenta armar todas, agotando el heap default de 2GB de
+  Gradle. `verifyAll` (el gate real del proyecto) no las toca.
 - **No se integra a `verifyAll`/`verifyCi`**: ambos son gates pensados para
   correr rápido sin dispositivo (detekt, lint, unit tests, cobertura).
   Macrobenchmark necesita un dispositivo/emulador conectado y tarda minutos
@@ -221,8 +237,13 @@ funciona.
   corriendo) produce el archivo de perfil.
 - `gradlew.bat :benchmark:connectedBenchmarkAndroidTest` corre las dos
   clases de test y reporta métricas sin crashear.
-- `gradlew.bat detekt build` (el gate ya usado en esta sesión) sigue en
-  verde — el módulo nuevo no debe romper nada existente.
+- `gradlew.bat detekt verifyAll` (no `detekt build`: `androidx.baselineprofile`
+  autogenera variantes companion no-debug adicionales por cada flavor —
+  incluyendo una autoreferencial `benchmarkBenchmark`, porque `:benchmark`
+  tiene su propio build type llamado `benchmark` — que un `build` genérico
+  intenta armar todas, agotando el heap default de 2GB de Gradle;
+  `verifyAll` solo toca las variantes `*Debug` preexistentes y no se ve
+  afectado) sigue en verde — el módulo nuevo no debe romper nada existente.
 
 ## Fuera de alcance
 
