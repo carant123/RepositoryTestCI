@@ -6,7 +6,7 @@
 
 **Architecture:** A new `:benchmark` module targets `:app`'s new non-debuggable/profileable `benchmark` build type (flavor `prod` only). Two instrumented tests live there: `BaselineProfileGenerator` (produces the profile `:app` consumes) and `StartupBenchmark` (measures cold-start timing with/without that profile). The `androidx.baselineprofile` Gradle plugin wires the two modules together; no new dependency coordinates are needed, the catalog already has everything.
 
-**Tech Stack:** AGP 9.3.1, `com.android.test` plugin, `org.jetbrains.kotlin.android`, `androidx.baselineprofile` 1.4.1, `androidx.benchmark:benchmark-macro-junit4` 1.4.1, `androidx.test.uiautomator:uiautomator` 2.4.0.
+**Tech Stack:** AGP 9.3.1, `com.android.test` plugin (applied unversioned, see Task 1 ruling), `androidx.baselineprofile` **1.5.0-rc01** (bumped from the catalog's original 1.4.1 during Task 1 — 1.4.1's `TestExtension` lookup is incompatible with AGP 9's split DSL; fixed upstream in 1.5.0-alpha01+, see Global Constraints), `androidx.benchmark:benchmark-macro-junit4` 1.5.0-rc01 (same `benchmark` version key), `androidx.test.uiautomator:uiautomator` 2.4.0.
 
 **Spec:** `docs/superpowers/specs/2026-08-23-macrobenchmark-baseline-profile-design.md`
 
@@ -16,7 +16,8 @@
 - The new `:app` build type is named **`benchmark`**, `initWith(release)`, `isDebuggable = false`, `isProfileable = true`, signed with the `debug` signing config (no keystore required).
 - Do **not** wire any of this into the existing `verifyAll` / `verifyCi` tasks (`app/build.gradle.kts:144-177`) — those must stay device-free and fast.
 - Package under test is always `com.template.moduloone` (the `prod` flavor has no `applicationIdSuffix`).
-- No new entries needed in `gradle/libs.versions.toml` — every alias used below (`android-test`, `kotlin-android`, `baselineprofile`, `androidx-junit`, `androidx-test-runner`, `androidx-test-rules`, `androidx-uiautomator`, `androidx-benchmark-macro-junit4`) already exists.
+- No new catalog **entries** needed — every alias used below (`baselineprofile`, `androidx-junit`, `androidx-test-runner`, `androidx-test-rules`, `androidx-uiautomator`, `androidx-benchmark-macro-junit4`) already exists in `gradle/libs.versions.toml`. One existing **value** does need to change: the `benchmark` version key (line 79, currently `"1.4.1"`) must be bumped to **`"1.5.0-rc01"`** — see Task 1 Step 4a. `androidx.baselineprofile` 1.4.1 predates AGP 9's DSL split (it looks for a `TestExtension` type that no longer exists) and only compiles/configures starting at 1.5.0-alpha01, confirmed against a real build against AGP 9.3.1 during Task 1.
+- The `android-test` and `kotlin-android` plugin catalog aliases exist but are **not used** by `:benchmark` — apply `id("com.android.test")` unversioned and no Kotlin plugin at all instead (see Task 1's corrected plugins block). AGP 9.3.1 already loads `com.android.test` internally; applying the versioned catalog alias on top conflicts, and AGP 9's built-in Kotlin support already covers `com.android.test` modules the same way it covers `:app`.
 
 ---
 
@@ -56,13 +57,49 @@ Create `benchmark/src/main/AndroidManifest.xml`:
 <manifest xmlns:android="http://schemas.android.com/apk/res-auto" />
 ```
 
-- [ ] **Step 4: Create the module's build file**
+- [ ] **Step 4a: Bump the `benchmark` catalog version (AGP 9 compatibility fix)**
+
+`androidx.baselineprofile` 1.4.1 (the version already in the catalog) fails
+to configure against AGP 9.3.1 with "Extension of type 'TestExtension' does
+not exist" — it predates AGP 9's DSL split. This was fixed upstream starting
+at 1.5.0-alpha01 ("Baseline Profile Gradle Plugin no longer requires
+newDsl=false in AGP 9.0"); 1.5.0-rc01 is the current release.
+
+In `gradle/libs.versions.toml`, change line 79 from:
+```toml
+benchmark = "1.4.1"
+```
+to:
+```toml
+benchmark = "1.5.0-rc01"
+```
+This is the single version key backing both `androidx-benchmark-macro-junit4`
+and the `baselineprofile` plugin alias — bumping it here updates both.
+
+- [ ] **Step 4b: Create the module's build file**
 
 Create `benchmark/build.gradle.kts`:
+
+> **Ruling (updated during implementation):** the plugins block below was
+> corrected from the original plan text after the Task 1 implementer hit two
+> AGP 9.3.1 failures: `alias(libs.plugins.android.test)` conflicts ("plugin
+> is already on the classpath with an unknown version" — AGP 9 loads
+> `com.android.test` internally) and `alias(libs.plugins.kotlin.android)`
+> fails ("no longer required for Kotlin support since AGP 9.0"). The fix is
+> `id("com.android.test")` unversioned, and dropping `kotlin.android`
+> entirely — the exact same AGP-9-built-in-Kotlin-support convention
+> `app/build.gradle.kts:6-8` already documents for `:app`, now confirmed to
+> also cover `com.android.test` modules.
+
 ```kotlin
 plugins {
-    alias(libs.plugins.android.test)
-    alias(libs.plugins.kotlin.android)
+    id("com.android.test")
+    // OJO: NO se aplica org.jetbrains.kotlin.android, mismo motivo que en
+    // :app (ver app/build.gradle.kts) — AGP 9 trae soporte Kotlin integrado
+    // tambien para modulos com.android.test. Tampoco se usa el alias
+    // versionado libs.plugins.android.test: AGP 9.3.1 ya carga com.android.test
+    // internamente: aplicar el alias versionado encima falla con "plugin is
+    // already on the classpath with an unknown version".
     alias(libs.plugins.baselineprofile)
 }
 
@@ -122,12 +159,22 @@ Run: `gradlew.bat projects`
 Expected: output now lists `:benchmark` alongside `:app`.
 
 Run: `gradlew.bat :benchmark:tasks`
-Expected: succeeds and lists standard Android test-module tasks (no source files yet, so this only proves the plugin configuration itself is valid — Task 2 wires the `:app` side that `targetProjectPath` and `matchingFallbacks` depend on, so full variant resolution is verified there).
+Expected: BUILD SUCCESSFUL (confirmed with `benchmark = "1.5.0-rc01"`). Lists
+standard Android test-module tasks, plus extra install/connectedAndroidTest
+tasks the `baselineprofile` plugin generates on its own for profile
+generation (e.g. `installProdBenchmarkBenchmark`,
+`installProdNonMinifiedBenchmark`, `connectedProdBenchmarkBenchmarkAndroidTest`,
+`connectedProdNonMinifiedReleaseAndroidTest`) — that's expected plugin
+behavior (it creates non-minified variants for accurate profile capture),
+not a misconfiguration. No source files exist yet, so this only proves the
+plugin configuration itself is valid — Task 2 wires the `:app` side that
+`targetProjectPath` and `matchingFallbacks` depend on, so full variant
+resolution is verified there.
 
 - [ ] **Step 6: Commit**
 
 ```bash
-git add settings.gradle.kts benchmark/build.gradle.kts benchmark/src/main/AndroidManifest.xml
+git add gradle/libs.versions.toml settings.gradle.kts benchmark/build.gradle.kts benchmark/src/main/AndroidManifest.xml
 git commit -m "Scaffold the :benchmark module"
 ```
 
