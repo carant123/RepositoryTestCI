@@ -12,6 +12,7 @@
 [versions]
 # --- Toolchain -----------------------------------------------------------
 agp = "9.3.1"
+#noinspection GradleDependency,NewerVersionAvailable
 kotlin = "2.3.21"
 ksp = "2.3.11"
 
@@ -36,7 +37,7 @@ work = "2.11.2"
 room = "2.8.4"
 datastore = "1.2.1"
 kotlinxSerialization = "1.11.0"
-protobuf = "4.35.1"
+protobuf = "4.36.0"
 protobufPlugin = "0.10.0"
 
 # --- Red / asincronia -----------------------------------------------------
