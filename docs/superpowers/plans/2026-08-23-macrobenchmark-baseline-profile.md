@@ -18,6 +18,28 @@
 - Package under test is always `com.template.moduloone` (the `prod` flavor has no `applicationIdSuffix`).
 - No new catalog **entries** needed — every alias used below (`baselineprofile`, `androidx-junit`, `androidx-test-runner`, `androidx-test-rules`, `androidx-uiautomator`, `androidx-benchmark-macro-junit4`) already exists in `gradle/libs.versions.toml`. One existing **value** does need to change: the `benchmark` version key (line 79, currently `"1.4.1"`) must be bumped to **`"1.5.0-rc01"`** — see Task 1 Step 4a. `androidx.baselineprofile` 1.4.1 predates AGP 9's DSL split (it looks for a `TestExtension` type that no longer exists) and only compiles/configures starting at 1.5.0-alpha01, confirmed against a real build against AGP 9.3.1 during Task 1.
 - The `android-test` and `kotlin-android` plugin catalog aliases exist but are **not used** by `:benchmark` — apply `id("com.android.test")` unversioned and no Kotlin plugin at all instead (see Task 1's corrected plugins block). AGP 9.3.1 already loads `com.android.test` internally; applying the versioned catalog alias on top conflicts, and AGP 9's built-in Kotlin support already covers `com.android.test` modules the same way it covers `:app`.
+- `benchmark/src/main/AndroidManifest.xml`'s namespace must be
+  `xmlns:android="http://schemas.android.com/apk/res/android"` — **not**
+  `res-auto` (the original plan text had this wrong; `res-auto` is only
+  correct for custom attributes in resource XML, never for a manifest's
+  `android:` prefix, and the wrong URI causes a manifest-merger namespace
+  collision that only surfaces once a variant combining this manifest with
+  androidx library manifests is actually built, breaking AAPT resource
+  linking with "missing attribute 'android:name'" — see Task 2 Step 3
+  ruling). Found and fixed during Task 2; if reading this before Task 1 has
+  run, use the corrected content directly.
+- From Task 2 onward, **never** run the bare `gradlew.bat detekt build` (or
+  `build`/`assemble` with no variant qualifier) as a regression check.
+  `androidx.baselineprofile` auto-generates extra non-debug companion build
+  types (`benchmarkRelease`, `nonMinifiedRelease`, and — because `:benchmark`
+  itself has a build type literally named `benchmark` — self-referential
+  `benchmarkBenchmark`/`nonMinifiedBenchmark` ones) for every flavor. A plain
+  `build` tries to assemble all of them, roughly triples the release-like
+  variant count, and reliably exhausts the project's default 2 GiB Gradle
+  heap (confirmed reproducible even with the manifest fix applied). Use
+  `gradlew.bat detekt verifyAll` instead — the project's own real CI gate,
+  which only ever touches the pre-existing `*Debug` variants across the
+  three flavors and is unaffected by any of this.
 
 ---
 
@@ -52,10 +74,34 @@ include(":benchmark")
 
 - [ ] **Step 3: Create the module's manifest**
 
+> **Ruling (found and fixed during Task 2, corrected here retroactively):**
+> the original plan text had the wrong namespace URI —
+> `http://schemas.android.com/apk/res-auto` is for custom attributes in
+> resource XML (layouts etc.), never for `AndroidManifest.xml`'s `android:`
+> prefix, which must always be `http://schemas.android.com/apk/res/android`.
+> With the wrong URI, this module's own manifest fragment silently "wins"
+> the `android` prefix binding during manifest merging, while merged
+> library fragments (androidx.benchmark, androidx.test, ...) that correctly
+> use the real Android namespace get demoted to a second prefix
+> (`android1`) — invisible until AGP's `androidx.baselineprofile` plugin
+> actually builds a variant combining this manifest with those library
+> fragments (which none of Task 1's own verification steps did), at which
+> point AAPT fails with "missing attribute 'android:name'" on nearly every
+> element. Confirmed by the controller: reproduced the failure with the
+> original URI, fixed it with the corrected one, verified
+> `gradlew.bat :benchmark:processProdBenchmarkBenchmarkResources` succeeds.
+
 Create `benchmark/src/main/AndroidManifest.xml`:
 ```xml
-<manifest xmlns:android="http://schemas.android.com/apk/res-auto" />
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" />
 ```
+
+If Task 1 is already complete on this branch with the old (wrong) content,
+fix it in place as part of this task: `benchmark/src/main/AndroidManifest.xml`
+already exists with `xmlns:android="http://schemas.android.com/apk/res-auto"` —
+change that one URI to `http://schemas.android.com/apk/res/android` and
+include it in this task's commit alongside the `:app` changes, with a note
+in the commit message that it corrects a Task 1 plan defect.
 
 - [ ] **Step 4a: Bump the `benchmark` catalog version (AGP 9 compatibility fix)**
 
@@ -260,6 +306,20 @@ to:
 
 - [ ] **Step 4: Add the baselineProfile dependency**
 
+> **Ruling (found during this task):** `create("benchmark") { initWith(getByName("release")) }`
+> copies DSL properties (signing, debuggable, proguard) but does **not**
+> copy dependency configurations. `NetworkModule.kt` unconditionally
+> references `ChuckerInterceptor` in the shared `main` source set, which
+> otherwise only ever gets an implementation via `debugImplementation` or
+> `releaseImplementation` — without an equivalent for `benchmark`,
+> `:app:kspProdBenchmarkKotlin` fails with an unresolved-symbol error on
+> every Hilt binding in that file. Add a matching `benchmarkImplementation`
+> using the no-op artifact (this build type is non-debuggable/release-like,
+> same reasoning as `releaseImplementation`). `libs.leakcanary.android`
+> needs no equivalent — nothing in `main` references LeakCanary directly,
+> it only self-installs via manifest merging in whichever build types
+> declare the dependency at all.
+
 Change the Diagnostico dependencies (lines 338-341) from:
 ```kotlin
     // ------------------------------ Diagnostico -------------------------------
@@ -273,6 +333,10 @@ to:
     debugImplementation(libs.chucker)
     releaseImplementation(libs.chucker.no.op)
     debugImplementation(libs.leakcanary.android)
+    // benchmark no hereda dependencias de release via initWith (initWith solo
+    // copia propiedades del DSL) — NetworkModule referencia ChuckerInterceptor
+    // sin condicional, asi que necesita su propio no-op aqui.
+    "benchmarkImplementation"(libs.chucker.no.op)
 
     // ------------------------- Macrobenchmark / Baseline Profile -------------
     baselineProfile(project(":benchmark"))
@@ -288,8 +352,25 @@ Expected: now also lists baseline-profile-related tasks (their exact names depen
 
 - [ ] **Step 6: Verify nothing existing broke**
 
-Run: `gradlew.bat detekt build`
-Expected: BUILD SUCCESSFUL (same gate already green before this plan — see prior session).
+> **Ruling (found during this task):** do NOT run `gradlew.bat detekt build`
+> here. `build` is the generic AGP lifecycle task — it assembles *every*
+> variant, and `androidx.baselineprofile` automatically creates extra
+> non-debug companion build types (`benchmarkRelease`, `nonMinifiedRelease`,
+> plus `benchmarkBenchmark`/`nonMinifiedBenchmark` self-referential ones from
+> combining with our own manually-named `benchmark` build type) for every
+> flavor. That roughly triples the release-like variant count, and a plain
+> `build` reliably exhausts the project's default 2 GiB heap
+> (`org.gradle.jvmargs` in `gradle.properties`, unrelated to this plan —
+> confirmed reproducible even with the Step 3 manifest fix applied). None of
+> those extra variants are ever intentionally built by this plan (Tasks 3/4
+> only ever target `prodBenchmark`), and the project's own `verifyAll` task
+> (`app/build.gradle.kts:159-177`) never touches them either — it only
+> exercises the pre-existing `*Debug` variants across the three flavors,
+> which this task's changes do not affect. Use the project's real gate
+> instead:
+
+Run: `gradlew.bat detekt verifyAll`
+Expected: BUILD SUCCESSFUL (same gate already green before this plan — see prior session; unaffected by the new `benchmark` build type or the extra plugin-generated variants, since `verifyAll` never builds them).
 
 - [ ] **Step 7: Commit**
 
@@ -489,7 +570,10 @@ comparison with `gradlew.bat :benchmark:connectedBenchmarkAndroidTest`.
 
 - [ ] **Step 3: Run the full verification gate**
 
-Run: `gradlew.bat detekt build`
+Run: `gradlew.bat detekt verifyAll` (not `detekt build` — see Task 2 Step 6's
+ruling: `build` assembles every variant including ones `androidx.baselineprofile`
+auto-generates, which reliably exhausts the default 2 GiB heap and is never
+something this plan needs).
 Expected: BUILD SUCCESSFUL — confirms Tasks 1-4 didn't regress the existing 6 shipping variants, unit tests, lint, or coverage.
 
 - [ ] **Step 4: Commit**
