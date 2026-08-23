@@ -124,9 +124,23 @@ kover {
     }
 }
 
+// Task personalizada (fines de aprendizaje / demo DevOps): gate rapido para PRs.
+// Solo valida la variante dev, para dar feedback en pocos minutos.
+tasks.register("verifyCi") {
+    group = "verification"
+    description = "Corre detekt, lint, tests y cobertura solo en dev (gate rapido de PR)"
+    dependsOn(
+        "detekt",
+        "lintDevDebug",
+        "testDevDebugUnitTest",
+        "koverVerifyDevDebug",
+    )
+}
+
 // Task personalizada (fines de aprendizaje / demo DevOps): un solo comando que
 // encadena analisis estatico (Detekt + Android Lint completo), los unit tests
 // y el reporte de cobertura (Kover) de las tres variantes de environment.
+// Gate exhaustivo para merges a main / releases, donde el tiempo no es critico.
 tasks.register("verifyAll") {
     group = "verification"
     description = "Corre detekt, lint, unit tests y cobertura de dev/staging/prod en un solo comando"
