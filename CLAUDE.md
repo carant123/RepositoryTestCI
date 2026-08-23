@@ -14,15 +14,16 @@ Every instruction below referencing `${rootProjectNamespace}` means `com.templat
 ## Toolchain
 AGP 9.3.1 · Gradle 9.5 · Kotlin 2.3.21 (K2) · KSP 2.3.11 · JDK 25 · compileSdk 37 · minSdk 24
 
-Two constraints worth knowing before bumping anything:
+Three constraints worth knowing before bumping anything:
 - **Kotlin cannot go to 2.4.x.** No KSP release exists for that line, and Room + Hilt both require KSP. The ceiling is 2.3.x.
 - **`org.jetbrains.kotlin.android` is deliberately NOT applied.** AGP 9 has built-in Kotlin support; applying the plugin would duplicate the compiler. The alias stays in the catalog for a future JVM-only module.
 - **Detekt is `2.0.0-alpha.6`** (group `dev.detekt`, plugin id `dev.detekt`). It is the only version that has `detekt-rules-ktlint-wrapper`, and compose-rules 0.6.4 depends on it directly. Detekt 1.x is not an option without downgrading both.
+- **`androidx.baselineprofile` / `androidx.benchmark` cannot go below `1.5.0-alpha01`.** The `benchmark` version key in `gradle/libs.versions.toml` is pinned to `1.5.0-rc01`. Versions `1.4.x` and earlier predate AGP 9's DSL split and fail to configure against AGP 9.3.1 (`Extension of type 'TestExtension' does not exist`) — confirmed against a real build. Do not "helpfully" downgrade this to a stable 1.4.x release.
 
 ## Commands
 Use `gradlew.bat` on Windows, `./gradlew` on Unix shells. There is one flavor dimension, `environment`, with flavors `dev` / `staging` / `prod` — task names are flavor-qualified.
 
-- **Build everything**: `gradlew.bat build`
+- **Build everything**: `gradlew.bat detekt verifyAll` (do NOT run a bare `gradlew.bat build` — the `:benchmark` module's `androidx.baselineprofile` plugin inflates the variant matrix enough to exhaust the default Gradle heap; see Build configuration)
 - **Assemble debug (dev flavor)**: `gradlew.bat :app:assembleDevDebug`
 - **Assemble a specific variant**: `gradlew.bat :app:assemble<Flavor><BuildType>`, e.g. `:app:assembleStagingRelease`, `:app:assembleProdRelease`
 - **Unit tests**: `gradlew.bat :app:testDevDebugUnitTest`
@@ -71,7 +72,7 @@ Base infrastructure is in place; there are **no features**. What exists:
 ### Build configuration
 No `build-logic/convention` layer: with one module, the Android/Kotlin/Compose/Hilt/Detekt setup is configured directly in `app/build.gradle.kts`.
 
-**One flavor dimension, `environment`, with `dev` / `staging` / `prod`.** No `benchmark` build type — only `debug` and `release` combine with each flavor, for six variants total (`devDebug`, `devRelease`, `stagingDebug`, `stagingRelease`, `prodDebug`, `prodRelease`). `BASE_URL` lives per flavor, not in `defaultConfig`. `dev` and `staging` carry an `applicationIdSuffix` (`.dev` / `.staging`) and `versionNameSuffix` (`-dev` / `-staging`) so all three can be installed side by side on one device; `prod` has neither. Every Gradle task name is flavor-qualified as a result (see Commands above).
+**One flavor dimension, `environment`, with `dev` / `staging` / `prod`.** `debug` and `release` combine with each flavor for the six shipping variants (`devDebug`, `devRelease`, `stagingDebug`, `stagingRelease`, `prodDebug`, `prodRelease`); a third build type, `benchmark` (non-shipping, used only for Macrobenchmark — see below), adds three more declared variants that cross all three flavors even though only `prodBenchmark` is actually used. `BASE_URL` lives per flavor, not in `defaultConfig`. `dev` and `staging` carry an `applicationIdSuffix` (`.dev` / `.staging`) and `versionNameSuffix` (`-dev` / `-staging`) so all three can be installed side by side on one device; `prod` has neither. Every Gradle task name is flavor-qualified as a result (see Commands above).
 
 **Macrobenchmark / Baseline Profiles are set up** in the `:benchmark` module
 (`com.android.test`, targets `:app`'s `benchmark` build type, `prod` flavor

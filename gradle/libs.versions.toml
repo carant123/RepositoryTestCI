@@ -76,6 +76,7 @@ robolectric = "4.16.1"
 mockk = "1.14.11"
 turbine = "1.2.1"
 uiautomator = "2.4.0"
+# No bajar de 1.5.0-alpha01: versiones <1.5 no configuran contra el DSL nuevo de AGP 9 (falta TestExtension).
 benchmark = "1.5.0-rc01"
 profileinstaller = "1.4.1"
 
@@ -208,6 +209,10 @@ detekt-gradle-plugin = { group = "dev.detekt", name = "detekt-gradle-plugin", ve
 # --- Android Gradle Plugin ---
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
+# No se usa via alias() en :benchmark: AGP 9.3.1 ya carga com.android.test
+# internamente, aplicar este alias versionado encima falla ("plugin is
+# already on the classpath with an unknown version"). Se usa id("com.android.test")
+# sin version en su lugar (ver benchmark/build.gradle.kts).
 android-test = { id = "com.android.test", version.ref = "agp" }
 
 # --- Kotlin (los tres comparten SIEMPRE la misma version) ---
