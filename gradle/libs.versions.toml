@@ -76,7 +76,7 @@ robolectric = "4.16.1"
 mockk = "1.14.11"
 turbine = "1.2.1"
 uiautomator = "2.4.0"
-benchmark = "1.4.1"
+benchmark = "1.5.0-rc01"
 profileinstaller = "1.4.1"
 
 [libraries]

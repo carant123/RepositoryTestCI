@@ -21,6 +21,15 @@ para acelerar la compilación AOT del código Compose/navegación.
 
 ## Decisiones ya tomadas
 
+- **Versión del plugin `androidx.baselineprofile`: `1.5.0-rc01`, no `1.4.1`**
+  (descubierto durante la implementación de la Task 1, confirmado contra un
+  build real). `1.4.1` — la versión que originalmente traía el catálogo —
+  busca un tipo `TestExtension` que no existe en el DSL nuevo de AGP 9
+  (falla con "Extension of type 'TestExtension' does not exist"). El fix
+  llegó río arriba en `1.5.0-alpha01` ("no longer requires newDsl=false in
+  AGP 9.0"). El `benchmark` version key en `gradle/libs.versions.toml` pasa
+  a `1.5.0-rc01`, lo cual también sube `androidx-benchmark-macro-junit4` (
+  mismo version.ref).
 - **Build type `benchmark` en `:app`**: `initWith(release)`, no debuggable,
   "profileable". Necesario porque medir sobre `debug` da tiempos falsos
   (overhead del instrumentador de Compose/ART) y AGP no deja perfilar un
@@ -53,8 +62,7 @@ app/build.gradle.kts       -> + build type "benchmark", + plugin baselineprofile
 
 ```kotlin
 plugins {
-    alias(libs.plugins.android.test)
-    alias(libs.plugins.kotlin.android)
+    id("com.android.test")
     alias(libs.plugins.baselineprofile)
 }
 
@@ -98,12 +106,16 @@ dependencies {
 }
 ```
 
-`kotlin-android` sí se aplica aquí (a diferencia de `:app`): la nota de
-`CLAUDE.md` sobre el soporte Kotlin integrado de AGP 9 es específica del
-módulo `:app` ya validado; `:benchmark` es un módulo nuevo y usa el plugin
-estándar para no depender de una suposición no verificada sobre
-`com.android.test`. Si en la implementación se confirma que el soporte
-integrado también cubre este tipo de módulo, se cae el alias sin drama.
+**Actualizado durante la implementación**: la hipótesis original de este spec
+era aplicar `kotlin-android` explícitamente en `:benchmark` por no depender
+de una suposición no verificada sobre `com.android.test`. En la práctica,
+AGP 9.3.1 falla al aplicarlo ("no longer required for Kotlin support since
+AGP 9.0") — el soporte Kotlin integrado de AGP 9 sí cubre también los
+módulos `com.android.test`, igual que `:app`. Tampoco funciona el alias
+versionado `libs.plugins.android.test`: AGP 9.3.1 ya carga `com.android.test`
+internamente, y aplicar el alias encima falla con "plugin is already on the
+classpath with an unknown version". La solución confirmada es `id("com.android.test")`
+sin versión y sin ningún plugin de Kotlin — mismo patrón que `:app`.
 
 ### `app/build.gradle.kts` — cambios
 
