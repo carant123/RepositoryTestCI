@@ -20,6 +20,10 @@ android {
         targetSdk = 37
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Este proyecto no tiene farm de dispositivos fisicos: todo macrobenchmark
+        // corre en emulador. Sin esto, androidx.benchmark falla duro con
+        // "ERRORS (not suppressed): EMULATOR" en cada corrida.
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
     }
 
     targetProjectPath = ":app"
