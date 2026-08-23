@@ -13,6 +13,7 @@ plugins {
     alias(libs.plugins.detekt)
     alias(libs.plugins.protobuf)
     alias(libs.plugins.secrets.gradle.plugin)
+    alias(libs.plugins.kover)
 }
 
 // Ausente en CI/otras maquinas: assembleRelease sigue compilando, solo queda sin firmar.
@@ -110,12 +111,25 @@ detekt {
     config.setFrom(files("$rootDir/config/detekt/detekt.yml"))
 }
 
+kover {
+    // Piso inicial (fines de aprendizaje / demo DevOps): la cobertura actual
+    // del proyecto ronda el 30% de lineas. Se fija por debajo, en 25%, para
+    // que koverVerify falle solo ante una regresion real, no por ruido.
+    reports {
+        verify {
+            rule {
+                minBound(25)
+            }
+        }
+    }
+}
+
 // Task personalizada (fines de aprendizaje / demo DevOps): un solo comando que
-// encadena analisis estatico (Detekt + Android Lint completo) y los unit tests
-// de las tres variantes de environment.
+// encadena analisis estatico (Detekt + Android Lint completo), los unit tests
+// y el reporte de cobertura (Kover) de las tres variantes de environment.
 tasks.register("verifyAll") {
     group = "verification"
-    description = "Corre detekt, lint y los unit tests de dev/staging/prod en un solo comando"
+    description = "Corre detekt, lint, unit tests y cobertura de dev/staging/prod en un solo comando"
     dependsOn(
         "detekt",
         "lintDevDebug",
@@ -124,6 +138,12 @@ tasks.register("verifyAll") {
         "testDevDebugUnitTest",
         "testStagingDebugUnitTest",
         "testProdDebugUnitTest",
+        "koverHtmlReportDevDebug",
+        "koverHtmlReportStagingDebug",
+        "koverHtmlReportProdDebug",
+        "koverVerifyDevDebug",
+        "koverVerifyStagingDebug",
+        "koverVerifyProdDebug",
     )
 }
 
