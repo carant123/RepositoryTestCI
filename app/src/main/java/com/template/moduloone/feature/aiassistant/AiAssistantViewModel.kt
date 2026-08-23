@@ -2,6 +2,7 @@ package com.template.moduloone.feature.aiassistant
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.template.moduloone.core.common.logging.AppLogger
 import com.template.moduloone.core.common.result.Result
 import com.template.moduloone.core.domain.repository.InsufficientStorageException
 import com.template.moduloone.core.domain.repository.LlmRepository
@@ -17,6 +18,7 @@ import javax.inject.Inject
 @HiltViewModel
 class AiAssistantViewModel @Inject constructor(
     private val repository: LlmRepository,
+    private val appLogger: AppLogger,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AiAssistantUiState())
@@ -38,14 +40,17 @@ class AiAssistantViewModel @Inject constructor(
                         it.copy(modelStatus = result.data, errorReason = null)
                     }
 
-                    is Result.Error -> _uiState.update {
-                        it.copy(
-                            errorReason = if (result.exception is InsufficientStorageException) {
-                                AiAssistantErrorReason.INSUFFICIENT_STORAGE
-                            } else {
-                                AiAssistantErrorReason.DOWNLOAD_FAILED
-                            },
-                        )
+                    is Result.Error -> {
+                        appLogger.logError(result.exception, "AiAssistant: descarga de modelo fallo")
+                        _uiState.update {
+                            it.copy(
+                                errorReason = if (result.exception is InsufficientStorageException) {
+                                    AiAssistantErrorReason.INSUFFICIENT_STORAGE
+                                } else {
+                                    AiAssistantErrorReason.DOWNLOAD_FAILED
+                                },
+                            )
+                        }
                     }
 
                     Result.Loading -> Unit
@@ -71,8 +76,11 @@ class AiAssistantViewModel @Inject constructor(
                     it.copy(isGenerating = false, response = result.data)
                 }
 
-                is Result.Error -> _uiState.update {
-                    it.copy(isGenerating = false, errorReason = AiAssistantErrorReason.GENERATION_FAILED)
+                is Result.Error -> {
+                    appLogger.logEvent("AiAssistant: usuario vio error de generacion")
+                    _uiState.update {
+                        it.copy(isGenerating = false, errorReason = AiAssistantErrorReason.GENERATION_FAILED)
+                    }
                 }
 
                 Result.Loading -> Unit

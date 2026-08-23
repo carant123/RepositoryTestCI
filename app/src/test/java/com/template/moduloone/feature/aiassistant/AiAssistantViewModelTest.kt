@@ -3,6 +3,7 @@ package com.template.moduloone.feature.aiassistant
 import com.template.moduloone.core.common.result.Result
 import com.template.moduloone.core.domain.repository.InsufficientStorageException
 import com.template.moduloone.core.model.LlmModelStatus
+import com.template.moduloone.core.testing.FakeAppLogger
 import com.template.moduloone.core.testing.FakeLlmRepository
 import com.template.moduloone.core.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -22,8 +23,10 @@ class AiAssistantViewModelTest {
     @get:Rule
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
-    private fun viewModel(repository: FakeLlmRepository = FakeLlmRepository()) =
-        AiAssistantViewModel(repository)
+    private fun viewModel(
+        repository: FakeLlmRepository = FakeLlmRepository(),
+        appLogger: FakeAppLogger = FakeAppLogger(),
+    ) = AiAssistantViewModel(repository, appLogger)
 
     @Test
     fun `arranca en NotDownloaded si el repositorio dice que el modelo no esta listo`() = runTest {
@@ -61,17 +64,19 @@ class AiAssistantViewModelTest {
     }
 
     @Test
-    fun `onDownloadClick con error de espacio marca INSUFFICIENT_STORAGE`() = runTest {
+    fun `onDownloadClick con error de espacio marca INSUFFICIENT_STORAGE y loguea`() = runTest {
         val repository = FakeLlmRepository().apply {
             downloadEmissions = listOf(Result.Error(InsufficientStorageException()))
         }
-        val target = viewModel(repository)
+        val appLogger = FakeAppLogger()
+        val target = viewModel(repository, appLogger)
         advanceUntilIdle()
 
         target.onDownloadClick()
         advanceUntilIdle()
 
         assertEquals(AiAssistantErrorReason.INSUFFICIENT_STORAGE, target.uiState.value.errorReason)
+        assertEquals(1, appLogger.errors.size)
     }
 
     @Test
@@ -120,11 +125,12 @@ class AiAssistantViewModelTest {
     }
 
     @Test
-    fun `onGenerateClick con error marca GENERATION_FAILED`() = runTest {
+    fun `onGenerateClick con error marca GENERATION_FAILED y deja un breadcrumb`() = runTest {
         val repository = FakeLlmRepository(isModelReadyValue = true).apply {
             generateResult = Result.Error(IllegalStateException("boom"))
         }
-        val target = viewModel(repository)
+        val appLogger = FakeAppLogger()
+        val target = viewModel(repository, appLogger)
         advanceUntilIdle()
 
         target.onPromptChange("hola")
@@ -133,6 +139,8 @@ class AiAssistantViewModelTest {
 
         assertEquals(AiAssistantErrorReason.GENERATION_FAILED, target.uiState.value.errorReason)
         assertFalse(target.uiState.value.isGenerating)
+        assertEquals(1, appLogger.events.size)
+        assertTrue(appLogger.errors.isEmpty())
     }
 
     @Test
