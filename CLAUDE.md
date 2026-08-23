@@ -73,7 +73,24 @@ No `build-logic/convention` layer: with one module, the Android/Kotlin/Compose/H
 
 **One flavor dimension, `environment`, with `dev` / `staging` / `prod`.** No `benchmark` build type — only `debug` and `release` combine with each flavor, for six variants total (`devDebug`, `devRelease`, `stagingDebug`, `stagingRelease`, `prodDebug`, `prodRelease`). `BASE_URL` lives per flavor, not in `defaultConfig`. `dev` and `staging` carry an `applicationIdSuffix` (`.dev` / `.staging`) and `versionNameSuffix` (`-dev` / `-staging`) so all three can be installed side by side on one device; `prod` has neither. Every Gradle task name is flavor-qualified as a result (see Commands above).
 
-**Macrobenchmark / Baseline Profiles are not set up.** They need a separate `com.android.test` module (`:benchmark`), because an instrumentation-test APK must be built and installed separately from the app it measures. The catalog already carries `androidx.baselineprofile`, `benchmark-macro-junit4` and `uiautomator` for that day; `androidx.profileinstaller` (the app-side half) is already a dependency.
+**Macrobenchmark / Baseline Profiles are set up** in the `:benchmark` module
+(`com.android.test`, targets `:app`'s `benchmark` build type, `prod` flavor
+only). `benchmark/src/main/java/com/template/moduloone/benchmark/` has two
+tests: `BaselineProfileGenerator` (writes
+`app/src/prodRelease/generated/baselineProfiles/baseline-prof.txt`, consumed
+automatically by `androidx.profileinstaller`) and `StartupBenchmark`
+(compares cold-start timing with/without that profile). Both need a
+connected device/emulator and are **not** part of `verifyAll`/`verifyCi`.
+Regenerate the profile after a meaningful UI/navigation change with
+`gradlew.bat :app:generateProdReleaseBaselineProfile`; run the timing
+comparison with `gradlew.bat :benchmark:connectedProdBenchmarkBenchmarkAndroidTest`
+(both confirmed exact task names — `androidx.baselineprofile` also exposes
+similarly-named sibling tasks for its own auto-generated companion build
+types, so re-confirm with `gradlew.bat :app:tasks --all` /
+`gradlew.bat :benchmark:tasks --all` if this ever stops matching after a
+plugin/AGP upgrade). Never run a bare `gradlew.bat build` in this project —
+`androidx.baselineprofile` inflates the variant matrix enough to exhaust the
+default 2 GiB Gradle heap; use `gradlew.bat detekt verifyAll` instead.
 
 ### Version catalog (gradle/libs.versions.toml) conventions
 - One `[versions]` entry per library family, referenced via `version.ref` — never inline a version in `[libraries]`.
