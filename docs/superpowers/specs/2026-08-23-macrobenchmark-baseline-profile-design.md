@@ -1,7 +1,7 @@
 # Macrobenchmark + Baseline Profile — Diseño
 
 Fecha: 2026-08-23
-Estado: aprobado, pendiente de plan de implementación
+Estado: implementado
 
 ## Objetivo
 
@@ -90,6 +90,10 @@ android {
         minSdk = 24
         targetSdk = 37
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        // Este proyecto no tiene farm de dispositivos fisicos: todo macrobenchmark
+        // corre en emulador. Sin esto, androidx.benchmark falla duro con
+        // "ERRORS (not suppressed): EMULATOR" en cada corrida.
+        testInstrumentationRunnerArguments["androidx.benchmark.suppressErrors"] = "EMULATOR"
     }
 
     targetProjectPath = ":app"
@@ -182,9 +186,11 @@ class BaselineProfileGenerator {
 }
 ```
 
-Corre con `gradlew.bat :app:generateProdBenchmarkBaselineProfile` (nombre
-exacto de tarea a confirmar en implementación; el plugin lo deriva de la
-variante). El resultado se escribe en
+Corre con `gradlew.bat :app:generateProdReleaseBaselineProfile` (nombre real
+confirmado en la Task 3 — vive en `:app`, no en `:benchmark`; el plugin
+tambien expone `generateProdBaselineProfile` como agregado, pero este es el
+que apunta especificamente a la variante `prodRelease`). El resultado se
+escribe en
 `app/src/prodRelease/generated/baselineProfiles/baseline-prof.txt` y se
 empaqueta automáticamente en builds `prodRelease` futuros.
 
@@ -215,10 +221,17 @@ class StartupBenchmark {
 }
 ```
 
-Corre con `gradlew.bat :benchmark:connectedBenchmarkAndroidTest` — requiere
+Corre con `gradlew.bat :benchmark:connectedProdBenchmarkBenchmarkAndroidTest`
+(nombre real confirmado en la Task 4 — el plugin genera 4 tasks
+`connected<Flavor><BuildType><BuildType>AndroidTest` distintos por como
+`androidx.baselineprofile` cruza sus propios build types generados con el
+build type `benchmark` que ya existia en `:benchmark`) — requiere
 un dispositivo/emulador conectado; en emulador da resultados más ruidosos
 que en hardware real pero sigue siendo útil para validar que el pipeline
-funciona.
+funciona. La suspensión de errores `EMULATOR` (ver snippet de
+`benchmark/build.gradle.kts` arriba) está activada a propósito, así que
+todas las métricas de este proyecto son medidas de emulador, no validadas
+contra hardware físico.
 
 ## Documentación
 
@@ -229,14 +242,15 @@ funciona.
 
 ## Testing / verificación de este propio trabajo
 
-- `gradlew.bat :benchmark:compileBenchmarkKotlin` (o equivalente) compila
-  sin errores.
+- `gradlew.bat :benchmark:tasks` compila y resuelve la configuracion del
+  modulo sin errores (no hay una tarea `compileBenchmarkKotlin` real — las
+  tareas de compilacion son flavor-qualified, p. ej. `compileProdBenchmarkKotlin`).
 - `gradlew.bat :app:assembleProdBenchmark` genera el APK del build type
   nuevo.
-- `gradlew.bat :app:generateProdBenchmarkBaselineProfile` (con un emulador
+- `gradlew.bat :app:generateProdReleaseBaselineProfile` (con un emulador
   corriendo) produce el archivo de perfil.
-- `gradlew.bat :benchmark:connectedBenchmarkAndroidTest` corre las dos
-  clases de test y reporta métricas sin crashear.
+- `gradlew.bat :benchmark:connectedProdBenchmarkBenchmarkAndroidTest` corre
+  las dos clases de test y reporta métricas sin crashear.
 - `gradlew.bat detekt verifyAll` (no `detekt build`: `androidx.baselineprofile`
   autogenera variantes companion no-debug adicionales por cada flavor —
   incluyendo una autoreferencial `benchmarkBenchmark`, porque `:benchmark`
