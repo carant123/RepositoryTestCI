@@ -4,13 +4,13 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 /**
- * Fallo intencional para probar que el workflow de GitHub Actions marca
- * un PR como fallido cuando `verifyCi` no pasa. No mergear.
+ * Prueba usada para demostrar el workflow de GitHub Actions: primero fallaba
+ * a propósito, ahora corregida para verificar que el check vuelve a verde.
  */
 class DemoFailingCiCheckTest {
 
     @Test
-    fun `intentionally fails to demonstrate a red CI check`() {
-        assertEquals(2, 1 + 1 + 1)
+    fun `passes once the assertion is corrected`() {
+        assertEquals(3, 1 + 1 + 1)
     }
 }
